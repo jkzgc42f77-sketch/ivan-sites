@@ -1,0 +1,14 @@
+# Dependencies (not needed — these sites use no installed packages)
+node_modules/
+
+# A separate pre-existing project with its own git repo — keep it out of this one
+memory-match/
+
+# Operating-system junk files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor / logs
+*.log
+.vscode/

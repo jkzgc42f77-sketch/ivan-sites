@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ivan — Веб-разработчик и дизайнер</title>
+  <meta name="description" content="Фриланс-разработчик и дизайнер. Создаю быстрые современные сайты и приложения с помощью AI-инструментов." />
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,800;1,400&family=Golos+Text:wght@400;500;600&family=Lora:ital@0;1&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ============================================================
+       CSS VARIABLES
+       ============================================================ */
+    :root {
+      --bg:      #f5f2ee;   /* off-white */
+      --bg-2:    #ece7df;
+      --ink:     #141414;   /* near-black */
+      --muted:   rgba(20,20,20,0.55);
+      --blue:    #0066ff;   /* electric blue — interactive only */
+      --line:    rgba(20,20,20,0.14);
+
+      --font-head: "Playfair Display", serif;
+      --font-ui:   "Golos Text", sans-serif;
+      --font-body: "Lora", serif;
+
+      --s-1: 0.5rem; --s-2: 1rem; --s-3: 1.5rem; --s-4: 2.5rem;
+      --s-5: 4rem;   --s-6: 6rem; --s-7: 9rem;
+
+      --maxw: 1160px;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+    body {
+      font-family: var(--font-body);
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.7;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    img { max-width: 100%; display: block; }
+    .wrap { width: 100%; max-width: var(--maxw); margin: 0 auto; padding: 0 var(--s-3); }
+    .ui { font-family: var(--font-ui); }
+
+    /* ============================================================
+       PAGE-LOAD CURTAIN REVEAL
+       Two panels cover the screen, then slide away on load.
+       ============================================================ */
+    .curtain { position: fixed; inset: 0; z-index: 200; pointer-events: none; display: flex; }
+    .curtain__panel { flex: 1; background: var(--ink); transform: translateY(0); transition: transform 1s var(--ease); }
+    .curtain__panel:nth-child(2) { transition-delay: 0.08s; }
+    .curtain__panel:nth-child(3) { transition-delay: 0.16s; }
+    .curtain__brand {
+      position: fixed; inset: 0; z-index: 201; display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-head); font-style: italic; color: var(--bg); font-size: clamp(2rem,6vw,4rem);
+      letter-spacing: 0.02em; transition: opacity 0.5s ease; pointer-events: none;
+    }
+    body.loaded .curtain__panel { transform: translateY(-100%); }
+    body.loaded .curtain__brand { opacity: 0; }
+
+    /* ============================================================
+       FIXED NAV
+       ============================================================ */
+    .nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: var(--s-2) var(--s-3);
+      backdrop-filter: blur(10px);
+      background: rgba(245,242,238,0.7);
+      border-bottom: 1px solid transparent;
+      transition: border-color 0.4s var(--ease), background 0.4s var(--ease);
+    }
+    .nav.scrolled { border-color: var(--line); background: rgba(245,242,238,0.88); }
+    .nav__name { font-family: var(--font-head); font-weight: 600; font-size: 1.25rem; letter-spacing: 0.01em; }
+    .nav__name span { color: var(--blue); }
+    .nav__cta {
+      font-family: var(--font-ui); font-weight: 500; font-size: 0.9rem;
+      padding: 0.6em 1.3em; border: 1px solid var(--ink); border-radius: 999px;
+      transition: background 0.35s var(--ease), color 0.35s var(--ease), transform 0.35s var(--ease);
+    }
+    .nav__cta:hover { background: var(--blue); border-color: var(--blue); color: #fff; transform: translateY(-2px); }
+
+    /* ============================================================
+       HERO
+       ============================================================ */
+    .hero { min-height: 100vh; min-height: 100svh; display: flex; align-items: center; padding: var(--s-7) 0 var(--s-6); position: relative; }
+    .hero__eyebrow { font-family: var(--font-ui); font-weight: 500; letter-spacing: 0.28em; text-transform: uppercase; font-size: 0.72rem; color: var(--blue); margin-bottom: var(--s-3); }
+    .hero__title { font-family: var(--font-head); font-weight: 800; font-size: clamp(2.8rem, 10vw, 7rem); line-height: 0.98; letter-spacing: -0.01em; margin-bottom: var(--s-4); }
+    .hero__title em { font-style: italic; font-weight: 400; color: var(--muted); }
+    .hero__lead { font-family: var(--font-body); font-size: clamp(1.05rem, 2vw, 1.4rem); max-width: 30em; color: rgba(20,20,20,0.78); margin-bottom: var(--s-4); }
+    .hero__meta { display: flex; gap: var(--s-4); flex-wrap: wrap; font-family: var(--font-ui); font-size: 0.85rem; color: var(--muted); }
+    .hero__meta strong { display: block; color: var(--ink); font-weight: 600; font-size: 1rem; }
+
+    /* ============================================================
+       SECTION SCAFFOLD with big decorative numbers
+       ============================================================ */
+    section { position: relative; padding: var(--s-7) 0; }
+    .section-head { display: flex; align-items: baseline; gap: var(--s-3); margin-bottom: var(--s-5); flex-wrap: wrap; }
+    .section-num {
+      font-family: var(--font-head); font-weight: 800; font-style: italic;
+      font-size: clamp(3rem, 9vw, 6.5rem); line-height: 0.8;
+      color: transparent; -webkit-text-stroke: 1.5px var(--line); }
+    .section-title { font-family: var(--font-head); font-weight: 600; font-size: clamp(1.8rem, 5vw, 3rem); line-height: 1.05; }
+    .section-kicker { font-family: var(--font-ui); font-weight: 500; letter-spacing: 0.22em; text-transform: uppercase; font-size: 0.72rem; color: var(--blue); margin-bottom: var(--s-1); }
+
+    /* ============================================================
+       ABOUT
+       ============================================================ */
+    .about__body { font-family: var(--font-body); font-size: clamp(1.3rem, 3vw, 2.1rem); line-height: 1.45; max-width: 22em; }
+    .about__body b { font-weight: 400; background: linear-gradient(transparent 65%, rgba(0,102,255,0.18) 65%); }
+
+    /* ============================================================
+       SERVICES
+       ============================================================ */
+    .svc-list { border-top: 1px solid var(--line); }
+    .svc {
+      display: grid; grid-template-columns: auto 1fr; gap: var(--s-3); align-items: baseline;
+      padding: var(--s-4) 0; border-bottom: 1px solid var(--line);
+      transition: padding-left 0.45s var(--ease), background 0.45s var(--ease);
+    }
+    .svc:hover { padding-left: var(--s-3); background: linear-gradient(90deg, rgba(0,102,255,0.04), transparent); }
+    .svc__no { font-family: var(--font-ui); font-size: 0.8rem; color: var(--blue); letter-spacing: 0.1em; }
+    .svc__name { font-family: var(--font-head); font-weight: 600; font-size: clamp(1.4rem, 3.5vw, 2.2rem); transition: color 0.35s var(--ease); }
+    .svc:hover .svc__name { color: var(--blue); }
+    .svc__desc { font-family: var(--font-body); color: var(--muted); margin-top: var(--s-1); font-size: 1rem; }
+
+    /* ============================================================
+       PORTFOLIO CARDS
+       ============================================================ */
+    .work-grid { display: grid; grid-template-columns: 1fr; gap: var(--s-4); }
+    .work {
+      position: relative; border-radius: 16px; overflow: hidden; background: var(--bg-2);
+      transition: transform 0.5s var(--ease), box-shadow 0.5s var(--ease);
+      display: flex; flex-direction: column;
+    }
+    .work:hover { transform: translateY(-10px); box-shadow: 0 30px 60px rgba(20,20,20,0.18); }
+    .work__visual { aspect-ratio: 16 / 10; position: relative; overflow: hidden; }
+    .work__visual::after { content: ""; position: absolute; inset: 0; background: linear-gradient(160deg, rgba(0,0,0,0) 40%, rgba(0,0,0,0.35)); }
+    .work__tag {
+      position: absolute; top: var(--s-2); left: var(--s-2); z-index: 2;
+      font-family: var(--font-ui); font-weight: 500; font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase;
+      background: rgba(245,242,238,0.92); color: var(--ink); padding: 0.4em 0.9em; border-radius: 999px;
+    }
+    /* gradient placeholders — each project gets its own mood */
+    .v-porsche { background: linear-gradient(135deg, #1a1a1f 0%, #2b2f38 45%, #6b7280 100%); }
+    .v-ramen   { background: linear-gradient(135deg, #2a0d0d 0%, #5c1a17 45%, #c0473b 100%); }
+    .v-arctic  { background: linear-gradient(135deg, #0b1f33 0%, #15466b 45%, #9cc6e0 100%); }
+    .work__visual-label {
+      position: absolute; bottom: var(--s-2); right: var(--s-3); z-index: 2;
+      font-family: var(--font-head); font-style: italic; color: rgba(255,255,255,0.85); font-size: 1.4rem;
+    }
+    .work__body { padding: var(--s-3) var(--s-3) var(--s-4); display: flex; flex-direction: column; gap: var(--s-1); flex: 1; }
+    .work__name { font-family: var(--font-head); font-weight: 600; font-size: 1.6rem; }
+    .work__desc { font-family: var(--font-body); color: rgba(20,20,20,0.7); font-size: 0.98rem; flex: 1; }
+    .work__btn {
+      align-self: flex-start; margin-top: var(--s-2);
+      font-family: var(--font-ui); font-weight: 500; font-size: 0.9rem; color: var(--blue);
+      display: inline-flex; align-items: center; gap: 0.5em;
+      border-bottom: 1px solid transparent; transition: gap 0.35s var(--ease), border-color 0.35s var(--ease);
+    }
+    .work:hover .work__btn { gap: 0.9em; border-color: var(--blue); }
+
+    /* ============================================================
+       CONTACT
+       ============================================================ */
+    .contact { background: var(--ink); color: var(--bg); border-radius: 28px 28px 0 0; }
+    .contact .section-num { -webkit-text-stroke: 1.5px rgba(245,242,238,0.25); }
+    .contact .section-title { color: var(--bg); }
+    .contact__cta { font-family: var(--font-head); font-style: italic; font-weight: 400; font-size: clamp(2rem, 7vw, 4.5rem); line-height: 1.05; margin-bottom: var(--s-5); max-width: 14em; }
+    .contact__cta a { color: var(--blue); border-bottom: 2px solid transparent; transition: border-color 0.35s var(--ease); }
+    .contact__cta a:hover { border-color: var(--blue); }
+    .contact__links { display: grid; grid-template-columns: 1fr; gap: 0; border-top: 1px solid rgba(245,242,238,0.18); }
+    .contact__link {
+      display: flex; align-items: center; justify-content: space-between; gap: var(--s-3);
+      padding: var(--s-3) 0; border-bottom: 1px solid rgba(245,242,238,0.18);
+      transition: padding-left 0.4s var(--ease);
+    }
+    .contact__link:hover { padding-left: var(--s-2); }
+    .contact__link .l { font-family: var(--font-ui); font-size: 0.75rem; letter-spacing: 0.18em; text-transform: uppercase; color: rgba(245,242,238,0.55); }
+    .contact__link .v { font-family: var(--font-head); font-size: clamp(1.2rem, 3vw, 1.8rem); }
+    .contact__link:hover .v { color: var(--blue); }
+
+    footer { background: var(--ink); color: rgba(245,242,238,0.45); padding: var(--s-4) 0 var(--s-5); }
+    .footer__row { display: flex; justify-content: space-between; flex-wrap: wrap; gap: var(--s-2); font-family: var(--font-ui); font-size: 0.8rem; }
+
+    /* ============================================================
+       SCROLL REVEAL
+       ============================================================ */
+    .reveal { opacity: 0; transform: translateY(30px); transition: opacity 0.9s var(--ease), transform 0.9s var(--ease); }
+    .reveal.in { opacity: 1; transform: none; }
+    .stagger > * { opacity: 0; transform: translateY(30px); transition: opacity 0.8s var(--ease), transform 0.8s var(--ease); }
+    .stagger.in > * { opacity: 1; transform: none; }
+    .stagger.in > *:nth-child(1){ transition-delay: 0.06s; }
+    .stagger.in > *:nth-child(2){ transition-delay: 0.14s; }
+    .stagger.in > *:nth-child(3){ transition-delay: 0.22s; }
+    .stagger.in > *:nth-child(4){ transition-delay: 0.30s; }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { animation: none !important; transition: none !important; }
+      .reveal, .stagger > * { opacity: 1 !important; transform: none !important; }
+      .curtain { display: none !important; }
+    }
+
+    /* ============================================================
+       RESPONSIVE
+       ============================================================ */
+    @media (min-width: 760px) {
+      .work-grid { grid-template-columns: repeat(2, 1fr); }
+      .svc { grid-template-columns: auto 1fr auto; }
+      .svc__desc { margin-top: 0; max-width: 26em; text-align: right; }
+    }
+    @media (min-width: 1040px) {
+      .work-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Page-load curtain -->
+  <div class="curtain" aria-hidden="true">
+    <div class="curtain__panel"></div>
+    <div class="curtain__panel"></div>
+    <div class="curtain__panel"></div>
+  </div>
+  <div class="curtain__brand" aria-hidden="true">Ivan</div>
+
+  <!-- Fixed nav -->
+  <nav class="nav" id="nav">
+    <a class="nav__name" href="#top">Ivan<span>.</span></a>
+    <a class="nav__cta ui" href="#contact">Связаться</a>
+  </nav>
+
+  <!-- ============================ HERO ============================ -->
+  <header class="hero" id="top">
+    <div class="wrap">
+      <p class="hero__eyebrow reveal">Веб-разработка · Дизайн · AI</p>
+      <h1 class="hero__title reveal">
+        Создаю сайты<br>и приложения,<br><em>которые работают</em>
+      </h1>
+      <p class="hero__lead reveal">
+        Фриланс-разработчик и дизайнер. Делаю быстрые, современные цифровые продукты —
+        от идеи до запуска.
+      </p>
+      <div class="hero__meta reveal">
+        <span><strong>Фриланс</strong>Доступен к проектам</span>
+        <span><strong>AI-инструменты</strong>Быстрее и дешевле</span>
+        <span><strong>Полный цикл</strong>Дизайн + код</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============================ ABOUT ============================ -->
+  <section id="about">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="section-num">01</span>
+        <div>
+          <p class="section-kicker">Обо мне</p>
+          <h2 class="section-title">Коротко</h2>
+        </div>
+      </div>
+      <p class="about__body reveal">
+        Я фриланс-разработчик и дизайнер. Работаю с <b>AI-инструментами</b>, чтобы создавать
+        быстрые и современные цифровые продукты. Беру проект целиком — от дизайна до запуска.
+      </p>
+    </div>
+  </section>
+
+  <!-- ============================ SERVICES ============================ -->
+  <section id="services">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="section-num">02</span>
+        <div>
+          <p class="section-kicker">Услуги</p>
+          <h2 class="section-title">Чем я могу помочь</h2>
+        </div>
+      </div>
+
+      <div class="svc-list stagger reveal">
+        <div class="svc">
+          <span class="svc__no">01</span>
+          <span class="svc__name">Разработка сайтов</span>
+          <p class="svc__desc">Лендинги, корпоративные сайты и интернет-магазины.</p>
+        </div>
+        <div class="svc">
+          <span class="svc__no">02</span>
+          <span class="svc__name">Мобильные приложения</span>
+          <p class="svc__desc">UI/UX-дизайн и разработка мобильных приложений.</p>
+        </div>
+        <div class="svc">
+          <span class="svc__no">03</span>
+          <span class="svc__name">AI-дизайн-системы</span>
+          <p class="svc__desc">Дизайн-системы и интерфейсы, собранные с помощью AI.</p>
+        </div>
+        <div class="svc">
+          <span class="svc__no">04</span>
+          <span class="svc__name">Автоматизация и чат-боты</span>
+          <p class="svc__desc">Интеграция чат-ботов и автоматизация рутинных задач.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ PORTFOLIO ============================ -->
+  <section id="work">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="section-num">03</span>
+        <div>
+          <p class="section-kicker">Работы</p>
+          <h2 class="section-title">Избранные концепты</h2>
+        </div>
+      </div>
+
+      <div class="work-grid stagger reveal">
+
+        <article class="work">
+          <div class="work__visual v-porsche">
+            <span class="work__tag">Автомобили</span>
+            <span class="work__visual-label">01</span>
+          </div>
+          <div class="work__body">
+            <h3 class="work__name">Porsche Dealer</h3>
+            <p class="work__desc">Лендинг автодилера премиум-класса: тёмная тема, кинематографичное видео-герой и концепт UI-конфигуратора.</p>
+            <a class="work__btn" href="#" aria-label="Смотреть концепт Porsche Dealer">Смотреть концепт <span aria-hidden="true">→</span></a>
+          </div>
+        </article>
+
+        <article class="work">
+          <div class="work__visual v-ramen">
+            <span class="work__tag">Ресторан</span>
+            <span class="work__visual-label">02</span>
+          </div>
+          <div class="work__body">
+            <h3 class="work__name">Tokyo Ramen Bar</h3>
+            <p class="work__desc">Сайт сети японских раменных: атмосферная редакционная эстетика, меню с анимациями и поток бронирования.</p>
+            <a class="work__btn" href="#" aria-label="Смотреть концепт Tokyo Ramen Bar">Смотреть концепт <span aria-hidden="true">→</span></a>
+          </div>
+        </article>
+
+        <article class="work">
+          <div class="work__visual v-arctic">
+            <span class="work__tag">Тревел</span>
+            <span class="work__visual-label">03</span>
+          </div>
+          <div class="work__body">
+            <h3 class="work__name">Arctic Expedition Agency</h3>
+            <p class="work__desc">Сайт бронирования приключенческих туров: полноэкранные фото, параллакс-скролл и драматичная типографика.</p>
+            <a class="work__btn" href="#" aria-label="Смотреть концепт Arctic Expedition Agency">Смотреть концепт <span aria-hidden="true">→</span></a>
+          </div>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ CONTACT ============================ -->
+  <section class="contact" id="contact">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="section-num">04</span>
+        <div>
+          <p class="section-kicker" style="color:var(--blue)">Контакты</p>
+          <h2 class="section-title">Давайте поговорим</h2>
+        </div>
+      </div>
+
+      <p class="contact__cta reveal">
+        Есть проект или идея? <a href="https://t.me/trlktm" target="_blank" rel="noopener">Напишите мне</a> — обсудим.
+      </p>
+
+      <div class="contact__links reveal">
+        <a class="contact__link" href="https://t.me/trlktm" target="_blank" rel="noopener">
+          <span class="l">Telegram</span>
+          <span class="v">@trlktm</span>
+        </a>
+        <a class="contact__link" href="mailto:ivan.ktmhusq@gmail.com">
+          <span class="l">Email</span>
+          <span class="v">ivan.ktmhusq@gmail.com</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="wrap footer__row">
+      <span>© 2026 Ivan — Веб-разработчик и дизайнер</span>
+      <span>Сделано вручную · HTML / CSS / JS</span>
+    </div>
+  </footer>
+
+  <!-- ============================================================
+       JAVASCRIPT
+       ============================================================ -->
+  <script>
+    // 1) Curtain reveal on page load
+    window.addEventListener('load', function () {
+      requestAnimationFrame(function () { document.body.classList.add('loaded'); });
+    });
+    // safety: if 'load' is slow, reveal anyway
+    setTimeout(function () { document.body.classList.add('loaded'); }, 1400);
+
+    // 2) Nav gets a border once you scroll down
+    var nav = document.getElementById('nav');
+    window.addEventListener('scroll', function () {
+      if (window.scrollY > 30) nav.classList.add('scrolled');
+      else nav.classList.remove('scrolled');
+    }, { passive: true });
+
+    // 3) Scroll-reveal animations via IntersectionObserver
+    (function () {
+      var targets = document.querySelectorAll('.reveal, .stagger');
+      if (!('IntersectionObserver' in window)) {
+        targets.forEach(function (el) { el.classList.add('in'); });
+        return;
+      }
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('in');
+            io.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
+      targets.forEach(function (el) { io.observe(el); });
+    })();
+  </script>
+</body>
+</html>
