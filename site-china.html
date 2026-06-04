@@ -239,21 +239,23 @@
     .contact__item .value { font-family: var(--font-latin); font-size: 1.25rem; }
     .contact__item .value:hover { color: var(--gold); }
 
-    /* WeChat placeholder dashed box */
+    /* WeChat QR card (holds the real QR image) */
     #wechat-placeholder {
-      border: 2px dashed rgba(247,245,240,0.4);
-      border-radius: 12px;
-      aspect-ratio: 1 / 1;
-      max-width: 240px;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      text-align: center; gap: var(--s-1); padding: var(--s-3);
-      color: rgba(247,245,240,0.6);
-      transition: border-color 0.4s var(--ease), color 0.4s var(--ease);
+      background: var(--paper-pure);
+      border-radius: 16px;
+      max-width: 260px;
+      padding: var(--s-2);
+      margin: 0;
+      display: flex; flex-direction: column; align-items: center; gap: var(--s-1);
+      box-shadow: 0 22px 46px rgba(0,0,0,0.35);
+      transition: transform 0.45s var(--ease), box-shadow 0.45s var(--ease);
     }
-    #wechat-placeholder:hover { border-color: var(--gold); color: var(--gold); }
-    #wechat-placeholder .qr-icon { font-size: 2.4rem; opacity: 0.8; }
-    #wechat-placeholder .qr-text { font-size: 0.8rem; letter-spacing: 0.05em; }
-    #wechat-placeholder .qr-sub { font-size: 0.7rem; opacity: 0.7; }
+    #wechat-placeholder:hover { transform: translateY(-5px); box-shadow: 0 28px 56px rgba(201,168,76,0.35); }
+    #wechat-placeholder img { width: 100%; border-radius: 10px; display: block; }
+    #wechat-placeholder figcaption {
+      font-family: var(--font-cn-body); font-size: 0.74rem; letter-spacing: 0.06em;
+      color: var(--muted); text-align: center; padding: 2px 0 4px;
+    }
 
     /* ============================================================
        FOOTER
@@ -454,7 +456,7 @@
             <span class="label">Telegram</span>
             <span class="value">@trlktm</span>
           </a>
-          <a class="contact__item" href="mailto:ivan.ktmhusq@gmail.com">
+          <a class="contact__item" href="mailto:ivan.ktmhusq@gmail.com?subject=%E5%90%88%E4%BD%9C%E5%92%A8%E8%AF%A2%20Cooperation%20inquiry">
             <span class="label">Email · 邮箱</span>
             <span class="value">ivan.ktmhusq@gmail.com</span>
           </a>
@@ -464,12 +466,11 @@
           </div>
         </div>
 
-        <!-- WeChat QR placeholder (dashed box) -->
-        <div id="wechat-placeholder" class="reveal" role="img" aria-label="WeChat QR — add photo here">
-          <span class="qr-icon" aria-hidden="true">▦</span>
-          <span class="qr-text">WeChat QR</span>
-          <span class="qr-sub">微信二维码 · add photo here</span>
-        </div>
+        <!-- WeChat QR code -->
+        <figure id="wechat-placeholder" class="reveal">
+          <img src="wechat-qr.jpg" alt="WeChat QR — scan to add Ivan / 微信二维码 扫一扫加我" />
+          <figcaption>微信 · WeChat — 扫一扫加我 / Scan to add</figcaption>
+        </figure>
       </div>
     </div>
   </section>
