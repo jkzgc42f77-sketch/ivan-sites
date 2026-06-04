@@ -12,7 +12,8 @@
   Target: independent European streetwear / youth-fashion labels
   ----------------------------------------------------------------------------
   DESIGN DIRECTION  ·  "Post-digital editorial" — i-D meets Figma marketing
-  Palette: Option A — off-white #F0EDE8 / near-black #0D0D0D / lime #C8FF00
+  Palette: calm minimal — warm bone #ECE9E2 / soft charcoal #1A1A1E / muted
+           clay·sage·slate surfaces / one restrained neon-mint accent #7FE9C4
   Type:    Clash Display (display) + Satoshi (body), via Fontshare CDN
 
   RESEARCH NOTES (sources reviewed June 2026):
@@ -41,12 +42,20 @@
    1 · DESIGN TOKENS  (CSS custom properties — single source of truth)
    =========================================================================== */
 :root{
-  /* Palette — Option A */
-  --paper:#F0EDE8;          /* off-white */
-  --ink:#0D0D0D;            /* near-black */
-  --lime:#C8FF00;           /* electric lime accent */
-  --ink-soft:#1a1a17;
-  --paper-dim:rgba(13,13,13,.55);
+  /* Palette — calm minimal neutrals + one restrained neon-mint accent */
+  --paper:#ECE9E2;          /* warm bone — calm background */
+  --ink:#1A1A1E;            /* soft charcoal (not pure black — gentler contrast) */
+  --stone:#E3DED3;          /* light neutral surface */
+  --clay:#CCC0AD;           /* muted warm neutral (card) */
+  --sage:#AFC0AE;           /* muted green-grey (card) */
+  --slate:#B6B9C3;          /* cool muted grey (card) */
+  --mute:#7C766B;           /* secondary / muted text */
+  --neon:#7FE9C4;           /* soft neon mint — single accent, used sparingly */
+  --neon-deep:#1E9C80;      /* deeper mint for accents on light backgrounds */
+  /* alias kept so any remaining reference stays valid → now points at mint */
+  --lime:var(--neon);
+  --ink-soft:#26252A;
+  --paper-dim:rgba(26,26,30,.55);
 
   /* Active theme (flipped on inverted sections) */
   --bg:var(--paper);
@@ -183,12 +192,12 @@ section{position:relative;padding:clamp(5rem,12vh,11rem) var(--pad)}
 .hero{min-height:100svh;display:flex;flex-direction:column;justify-content:center;
   padding-top:clamp(6rem,14vh,9rem);overflow:hidden}
 /* slow-moving gradient mesh, lime + ink blobs drifting behind type */
-.hero-mesh{position:absolute;inset:0;z-index:0;pointer-events:none;filter:blur(60px);opacity:.55}
+.hero-mesh{position:absolute;inset:0;z-index:0;pointer-events:none;filter:blur(70px);opacity:.4}
 .hero-mesh i{position:absolute;border-radius:50%;mix-blend-mode:multiply;
   animation:drift 22s var(--ease-in-out) infinite alternate}
-.hero-mesh i:nth-child(1){width:46vw;height:46vw;background:var(--lime);top:-8%;left:-6%}
-.hero-mesh i:nth-child(2){width:40vw;height:40vw;background:#9fd0ff;bottom:-12%;right:-4%;animation-delay:-7s}
-.hero-mesh i:nth-child(3){width:30vw;height:30vw;background:#ffcaa8;top:30%;left:40%;animation-delay:-13s}
+.hero-mesh i:nth-child(1){width:46vw;height:46vw;background:var(--neon);top:-8%;left:-6%}
+.hero-mesh i:nth-child(2){width:40vw;height:40vw;background:#C3CCD6;bottom:-12%;right:-4%;animation-delay:-7s} /* muted slate-blue */
+.hero-mesh i:nth-child(3){width:30vw;height:30vw;background:#D9CCBC;top:30%;left:40%;animation-delay:-13s} /* warm sand */
 @keyframes drift{
   0%{transform:translate(0,0) scale(1)}
   100%{transform:translate(6%,-8%) scale(1.25)}
@@ -196,8 +205,8 @@ section{position:relative;padding:clamp(5rem,12vh,11rem) var(--pad)}
 .hero .wrap{position:relative;z-index:1}
 .hero-eyebrow{display:flex;gap:1.2rem;align-items:center;margin-bottom:2rem;
   opacity:0;transform:translateY(12px)}
-.hero-eyebrow .dot{width:9px;height:9px;border-radius:50%;background:var(--lime);
-  box-shadow:0 0 0 4px rgba(200,255,0,.25)}
+.hero-eyebrow .dot{width:9px;height:9px;border-radius:50%;background:var(--neon-deep);
+  box-shadow:0 0 0 4px rgba(127,233,196,.3)}
 .hero h1{font-size:var(--fs-mega);font-weight:600}
 .hero h1 .line{overflow:hidden;display:block}
 .hero h1 .word-swap{display:inline-flex;flex-direction:column;overflow:hidden;
@@ -253,13 +262,14 @@ section{position:relative;padding:clamp(5rem,12vh,11rem) var(--pad)}
 .svc .svc-body strong{display:block;font-family:var(--ff-display);font-weight:500;
   font-size:clamp(1.1rem,1.7vw,1.4rem);margin-bottom:.2rem}
 .svc .svc-body span{opacity:.6;font-size:.92rem}
-/* lime flood from left on hover */
-.svc::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--lime);
+/* calm ink-flood from left on hover (text inverts; number picks up mint) */
+.svc::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--ink);
   transform:translateX(-101%);transition:transform .5s var(--ease-in-out)}
-.svc{z-index:0}
+.svc{z-index:0;transition:color .4s var(--ease)}
 .svc:hover::before{transform:translateX(0)}
-.svc:hover .num{transform:translateX(4px);color:var(--ink)}
-.svc:hover .svc-body span{opacity:.85}
+.svc:hover{color:var(--paper)}
+.svc:hover .num{transform:translateX(4px);color:var(--neon)}
+.svc:hover .svc-body span{opacity:.8}
 
 /* contextual CIS note under column B */
 .cis-note{margin-top:1.8rem;padding:1.6rem;border-radius:14px;
@@ -279,11 +289,10 @@ section{position:relative;padding:clamp(5rem,12vh,11rem) var(--pad)}
 .card .fill{position:absolute;inset:0;z-index:-1;transform:translateY(101%);
   transition:transform .6s var(--ease-in-out)}
 .card:hover .fill{transform:translateY(0)}
-.card[data-c="1"] .fill{background:#FF4D2E}
-.card[data-c="2"] .fill{background:var(--lime)}
-.card[data-c="3"] .fill{background:#1400FF}
-.card:hover{color:var(--ink)}
-.card[data-c="1"]:hover,.card[data-c="3"]:hover{color:var(--paper)}
+.card[data-c="1"] .fill{background:var(--clay)}   /* muted warm taupe */
+.card[data-c="2"] .fill{background:var(--sage)}   /* muted green-grey */
+.card[data-c="3"] .fill{background:var(--slate)}  /* cool muted grey */
+.card:hover{color:var(--ink)}                     /* dark text on every muted fill */
 .card .ct{display:flex;gap:.6rem;margin-bottom:1rem;flex-wrap:wrap}
 .card .ct span{font-size:var(--fs-mono);letter-spacing:.14em;text-transform:uppercase;
   padding:.3rem .7rem;border:1px solid currentColor;border-radius:100px;
@@ -328,34 +337,37 @@ section{position:relative;padding:clamp(5rem,12vh,11rem) var(--pad)}
    12 · CONTACT  (#9 — full-screen takeover; huge typographic contacts)
    =========================================================================== */
 .contact{min-height:100svh;display:flex;flex-direction:column;justify-content:center;
-  background:var(--lime);color:var(--ink)}
+  background:var(--ink);color:var(--paper)}
 .contact .pre{font-size:var(--fs-mono);letter-spacing:.2em;text-transform:uppercase;
-  margin-bottom:1.5rem}
+  margin-bottom:1.5rem;color:var(--neon)}
 .contact h2{font-size:clamp(2.6rem,9vw,8rem);margin-bottom:clamp(2.5rem,7vh,4rem)}
-.contacts{display:grid;gap:1px;background:rgba(13,13,13,.18);
-  border-block:1px solid rgba(13,13,13,.18)}
-.contact-row{background:var(--lime);display:flex;justify-content:space-between;
+.contacts{display:grid;gap:1px;background:rgba(236,233,226,.14);
+  border-block:1px solid rgba(236,233,226,.16)}
+.contact-row{background:var(--ink);display:flex;justify-content:space-between;
   align-items:center;gap:1rem;padding:1.6rem .2rem;flex-wrap:wrap;
-  transition:padding-left .45s var(--ease),background-color .4s}
-.contact-row .label{font-size:var(--fs-mono);letter-spacing:.16em;text-transform:uppercase;opacity:.55}
+  transition:padding-left .45s var(--ease),background-color .4s,color .4s}
+.contact-row .label{font-size:var(--fs-mono);letter-spacing:.16em;text-transform:uppercase;opacity:.5}
 .contact-row .val{font-family:var(--ff-display);font-weight:500;
-  font-size:clamp(1.6rem,5vw,3.4rem);letter-spacing:-.02em}
-.contact-row:hover{padding-left:1.4rem;background:#d8ff44}
-/* styled (non-functional) mini form aesthetic */
+  font-size:clamp(1.6rem,5vw,3.4rem);letter-spacing:-.02em;transition:color .4s}
+.contact-row:hover{padding-left:1.4rem;background:rgba(236,233,226,.04)}
+.contact-row:hover .val{color:var(--neon)}
+/* styled mini form aesthetic */
 .mini-form{margin-top:clamp(2.5rem,6vh,4rem);display:flex;gap:.8rem;flex-wrap:wrap;
   max-width:620px}
-.mini-form input{flex:1 1 220px;background:transparent;border:0;border-bottom:1.5px solid var(--ink);
-  padding:.9rem .2rem;font-family:var(--ff-body);font-size:1.05rem;color:var(--ink)}
-.mini-form input::placeholder{color:rgba(13,13,13,.45)}
-.mini-form input:focus{outline:none;border-color:var(--ink)}
+.mini-form input{flex:1 1 220px;background:transparent;border:0;border-bottom:1.5px solid rgba(236,233,226,.4);
+  padding:.9rem .2rem;font-family:var(--ff-body);font-size:1.05rem;color:var(--paper)}
+.mini-form input::placeholder{color:rgba(236,233,226,.4)}
+.mini-form input:focus{outline:none;border-color:var(--neon)}
 .mini-form .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0;pointer-events:none}
 .form-status{flex:1 1 100%;min-height:1.2em;font-weight:500;font-size:.95rem;
   letter-spacing:.01em;opacity:0;transform:translateY(4px);
   transition:opacity .35s var(--ease),transform .35s var(--ease)}
 .form-status.show{opacity:1;transform:translateY(0)}
 .btn:disabled{opacity:.55;pointer-events:none}
+/* button sits on the dark contact section → invert its outline to bone */
+.contact .btn{--c:var(--paper);--t:var(--ink)}
 .sign-off{margin-top:clamp(3rem,8vh,5rem);display:flex;justify-content:space-between;
-  flex-wrap:wrap;gap:1rem;border-top:1px solid rgba(13,13,13,.2);padding-top:1.4rem}
+  flex-wrap:wrap;gap:1rem;border-top:1px solid rgba(236,233,226,.2);padding-top:1.4rem}
 .sign-off .big{font-family:var(--ff-display);font-weight:500;font-size:clamp(1.4rem,4vw,2.4rem)}
 
 /* marquee strip between sections (kinetic type transition — #8) */
@@ -491,7 +503,7 @@ section{position:relative;padding:clamp(5rem,12vh,11rem) var(--pad)}
             <li class="svc" data-anim><span class="num">02</span><span class="svc-body"><strong>Brand identity systems</strong><span>Logo, type, colour, guidelines — a kit you can run with.</span></span></li>
             <li class="svc" data-anim><span class="num">03</span><span class="svc-body"><strong>AI-powered campaign visuals</strong><span>Ad creatives &amp; key art produced fast, on-brand.</span></span></li>
             <li class="svc" data-anim><span class="num">04</span><span class="svc-body"><strong>Social content production</strong><span>Reels, editorial shoot direction, lookbook layouts.</span></span></li>
-            <li class="svc" data-anim><span class="num">05</span><span class="svc-body"><strong>UX/UI for e-commerce</strong><span>Shopify &amp; custom storefronts that actually convert.</span></span></li>
+            <li class="svc" data-anim><span class="num">05</span><span class="svc-body"><strong>UX/UI for e-commerce</strong><span>Custom storefronts, built to convert — end to end.</span></span></li>
             <li class="svc" data-anim><span class="num">06</span><span class="svc-body"><strong>Motion &amp; short-form video</strong><span>Motion graphics and cuts built for the feed.</span></span></li>
           </ul>
         </div>
@@ -596,10 +608,10 @@ section{position:relative;padding:clamp(5rem,12vh,11rem) var(--pad)}
       <h2 class="reveal-line"><span class="i">Let's talk.</span></h2>
 
       <div class="contacts">
-        <a class="contact-row" href="https://t.me/trlktm" target="_blank" rel="noopener" data-cursor="Open" data-magnetic>
+        <a class="contact-row" href="https://t.me/trlktm" target="_blank" rel="noopener">
           <span class="label">Telegram</span><span class="val">@trlktm</span>
         </a>
-        <a class="contact-row" href="mailto:ivan.ktmhusq@gmail.com?subject=Project%20enquiry%20—%20brand%20%2F%20web%20%2F%20CIS" data-cursor="Email" data-magnetic>
+        <a class="contact-row" href="mailto:ivan.ktmhusq@gmail.com?subject=Project%20enquiry%20—%20brand%20%2F%20web%20%2F%20CIS">
           <span class="label">Email</span><span class="val">ivan.ktmhusq@gmail.com</span>
         </a>
       </div>
