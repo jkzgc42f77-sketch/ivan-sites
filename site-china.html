@@ -23,7 +23,7 @@
       --gold:       #c9a84c;   /* single luxury accent */
       --gold-soft:  rgba(201, 168, 76, 0.14);
       --line:       rgba(10, 10, 10, 0.12);
-      --muted:      rgba(10, 10, 10, 0.55);
+      --muted:      rgba(10, 10, 10, 0.64);
 
       --font-cn-display: "Noto Serif SC", serif;
       --font-cn-body:    "Noto Sans SC", sans-serif;
@@ -51,8 +51,9 @@
       font-family: var(--font-cn-body);
       background: var(--paper);
       color: var(--ink);
-      line-height: 1.7;
-      font-weight: 300;
+      line-height: 1.75;
+      font-weight: 400;
+      font-size: 1.02rem;
       overflow-x: hidden;
       -webkit-font-smoothing: antialiased;
     }
@@ -218,8 +219,8 @@
     .card__idx { font-family: var(--font-latin); color: var(--gold); font-size: 0.85rem; letter-spacing: 0.2em; margin-bottom: var(--s-2); }
     .card__title { font-family: var(--font-cn-display); font-weight: 600; font-size: 1.5rem; line-height: 1.3; margin-bottom: var(--s-1); }
     .card__title .en { display:block; font-family: var(--font-latin); font-style: italic; font-weight: 400; font-size: 0.95rem; color: var(--muted); margin-top: 4px; }
-    .card__desc { font-size: 0.96rem; color: rgba(10,10,10,0.7); }
-    .card__desc .en { display:block; font-size: 0.85rem; color: var(--muted); margin-top: var(--s-1); }
+    .card__desc { font-size: 1.02rem; color: rgba(10,10,10,0.8); }
+    .card__desc .en { display:block; font-size: 0.9rem; color: rgba(10,10,10,0.62); margin-top: var(--s-1); }
 
     /* ============================================================
        CONTACT
@@ -246,10 +247,39 @@
       max-width: 260px;
       padding: var(--s-2);
       margin: 0;
+      cursor: pointer;
       display: flex; flex-direction: column; align-items: center; gap: var(--s-1);
       box-shadow: 0 22px 46px rgba(0,0,0,0.35);
       transition: transform 0.45s var(--ease), box-shadow 0.45s var(--ease);
     }
+    #wechat-placeholder .qr-hint { color: var(--gold); font-size: 0.7rem; letter-spacing: 0.08em; }
+
+    /* QR lightbox (click to enlarge) */
+    .qr-modal {
+      position: fixed; inset: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: center; padding: var(--s-3);
+      background: rgba(8,8,8,0.9);
+      opacity: 0; visibility: hidden;
+      transition: opacity 0.35s var(--ease), visibility 0.35s var(--ease);
+    }
+    /* blur only while open, so the hidden overlay isn't constantly recomposited */
+    .qr-modal.open { opacity: 1; visibility: visible; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+    .qr-modal__img {
+      width: auto; max-width: min(92vw, 460px); max-height: 86vh;
+      background: #fff; padding: 14px; border-radius: 16px;
+      box-shadow: 0 30px 90px rgba(0,0,0,0.55);
+      transform: scale(0.92); transition: transform 0.4s var(--ease);
+    }
+    .qr-modal.open .qr-modal__img { transform: scale(1); }
+    .qr-modal__close {
+      position: absolute; top: var(--s-3); right: var(--s-3);
+      width: 46px; height: 46px; border-radius: 50%;
+      background: transparent; border: 1px solid rgba(247,245,240,0.45); color: var(--paper);
+      font-size: 1.6rem; line-height: 1; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: background 0.3s var(--ease), transform 0.3s var(--ease);
+    }
+    .qr-modal__close:hover { background: rgba(247,245,240,0.16); transform: rotate(90deg); }
     #wechat-placeholder:hover { transform: translateY(-5px); box-shadow: 0 28px 56px rgba(201,168,76,0.35); }
     #wechat-placeholder img { width: 100%; border-radius: 10px; display: block; }
     #wechat-placeholder figcaption {
@@ -466,10 +496,13 @@
           </div>
         </div>
 
-        <!-- WeChat QR code -->
-        <figure id="wechat-placeholder" class="reveal">
+        <!-- WeChat QR code (click to enlarge) -->
+        <figure id="wechat-placeholder" class="reveal" role="button" tabindex="0"
+                aria-label="放大微信二维码 · Enlarge WeChat QR">
           <img src="wechat-qr.jpg" alt="WeChat QR — scan to add Ivan / 微信二维码 扫一扫加我" />
-          <figcaption>微信 · WeChat — 扫一扫加我 / Scan to add</figcaption>
+          <figcaption>微信 · WeChat — 扫一扫加我 / Scan to add
+            <br><span class="qr-hint">点击放大 · Click to enlarge</span>
+          </figcaption>
         </figure>
       </div>
     </div>
@@ -488,6 +521,12 @@
     <span class="dot" aria-hidden="true"></span>
     联系 · Contact
   </a>
+
+  <!-- Enlarged WeChat QR (lightbox) -->
+  <div class="qr-modal" id="qr-modal" role="dialog" aria-modal="true" aria-label="WeChat QR">
+    <button class="qr-modal__close" id="qr-close" type="button" aria-label="关闭 · Close">&times;</button>
+    <img class="qr-modal__img" src="wechat-qr.jpg" alt="WeChat QR — scan to add Ivan / 微信二维码 扫一扫加我" />
+  </div>
 
   <!-- ============================================================
        JAVASCRIPT — scroll animations using IntersectionObserver.
@@ -512,6 +551,23 @@
       }, { threshold: 0.15, rootMargin: '0px 0px -8% 0px' });
 
       targets.forEach(function (el) { io.observe(el); });
+    })();
+
+    // QR lightbox: click the card (or press Enter/Space) to enlarge; Esc / ✕ / backdrop to close.
+    (function () {
+      var fig = document.getElementById('wechat-placeholder');
+      var modal = document.getElementById('qr-modal');
+      var closeBtn = document.getElementById('qr-close');
+      if (!fig || !modal) return;
+      function open() { modal.classList.add('open'); document.body.style.overflow = 'hidden'; }
+      function close() { modal.classList.remove('open'); document.body.style.overflow = ''; }
+      fig.addEventListener('click', open);
+      fig.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); }
+      });
+      closeBtn.addEventListener('click', close);
+      modal.addEventListener('click', function (e) { if (e.target === modal) close(); });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
     })();
   </script>
 </body>
