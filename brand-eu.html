@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>IVAN — West Design. East Reach.</title>
+<meta name="description" content="Brand development, web design and CIS market entry for European streetwear & youth fashion labels." />
+
+<!--
+  ============================================================================
+  brand-eu.html  ·  Single-page creative-service site
+  Target: independent European streetwear / youth-fashion labels
+  ----------------------------------------------------------------------------
+  DESIGN DIRECTION  ·  "Post-digital editorial" — i-D meets Figma marketing
+  Palette: Option A — off-white #F0EDE8 / near-black #0D0D0D / lime #C8FF00
+  Type:    Clash Display (display) + Satoshi (body), via Fontshare CDN
+
+  RESEARCH NOTES (sources reviewed June 2026):
+   · Lenis is the 2026 de-facto smooth-scroll standard, synced to the GSAP
+     ticker as a single source of truth.            (lenis.darkroom.engineering)
+   · Clip-path wipe reveals + GSAP SplitText staggers are the dominant
+     premium reveal pattern.                          (Codrops, 06 May 2026)
+   · Kinetic typography ships only on hero headlines / section transitions —
+     used sparingly to protect a11y + Core Web Vitals. (metabole.studio)
+   · Stacking / pinned-pan section hand-offs (follow.art, Awwwards SOTD) and
+     gooey magnetic cursor interactions are the signature micro-interactions.
+   · prefers-reduced-motion is honoured throughout; heavy motion is gated.
+  Each major block below cites the specific pattern it implements.
+  ============================================================================
+-->
+
+<!-- Fontshare: Clash Display (variable, condensed tension) + Satoshi (clean body) -->
+<link rel="preconnect" href="https://api.fontshare.com" crossorigin />
+<link
+  href="https://api.fontshare.com/v2/css?f[]=clash-display@400,500,600,700&f[]=satoshi@400,500,700&display=swap"
+  rel="stylesheet"
+/>
+
+<style>
+/* ===========================================================================
+   1 · DESIGN TOKENS  (CSS custom properties — single source of truth)
+   =========================================================================== */
+:root{
+  /* Palette — Option A */
+  --paper:#F0EDE8;          /* off-white */
+  --ink:#0D0D0D;            /* near-black */
+  --lime:#C8FF00;           /* electric lime accent */
+  --ink-soft:#1a1a17;
+  --paper-dim:rgba(13,13,13,.55);
+
+  /* Active theme (flipped on inverted sections) */
+  --bg:var(--paper);
+  --fg:var(--ink);
+
+  /* Type scale (fluid, clamp-based) */
+  --fs-mega:clamp(3.4rem,14vw,15rem);
+  --fs-h2:clamp(2.2rem,7vw,6rem);
+  --fs-h3:clamp(1.5rem,3vw,2.6rem);
+  --fs-lead:clamp(1.05rem,1.8vw,1.5rem);
+  --fs-body:clamp(.95rem,1.1vw,1.05rem);
+  --fs-mono:clamp(.7rem,.85vw,.82rem);
+
+  --ff-display:'Clash Display',-apple-system,sans-serif;
+  --ff-body:'Satoshi','Helvetica Neue',Arial,sans-serif;
+
+  /* Layout */
+  --pad:clamp(1.2rem,5vw,5rem);
+  --maxw:1600px;
+  --ease:cubic-bezier(.22,1,.36,1);     /* expo-ish out */
+  --ease-in-out:cubic-bezier(.76,0,.24,1);
+}
+
+/* ===========================================================================
+   2 · RESET / BASE
+   =========================================================================== */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  font-family:var(--ff-body);
+  font-size:var(--fs-body);
+  line-height:1.5;
+  color:var(--fg);
+  background:var(--bg);
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+  transition:background-color .6s var(--ease),color .6s var(--ease);
+}
+/* Lenis requires this so it can drive scrolling on <html> */
+html.lenis,html.lenis body{height:auto}
+.lenis.lenis-smooth{scroll-behavior:auto!important}
+
+img{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+::selection{background:var(--lime);color:var(--ink)}
+
+h1,h2,h3{font-family:var(--ff-display);font-weight:600;line-height:.92;letter-spacing:-.02em}
+.mono{font-family:var(--ff-body);font-weight:500;font-size:var(--fs-mono);
+  letter-spacing:.18em;text-transform:uppercase}
+
+section{position:relative;padding:clamp(5rem,12vh,11rem) var(--pad)}
+.wrap{max-width:var(--maxw);margin-inline:auto;width:100%}
+
+/* ===========================================================================
+   3 · GLOBAL GRAIN OVERLAY  (#10 — tactile post-digital depth)
+   SVG fractal-noise baked as a tiny data-URI, fixed over everything.
+   =========================================================================== */
+.grain{
+  position:fixed;inset:-50%;z-index:9000;pointer-events:none;
+  width:200%;height:200%;opacity:.05;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation:grain 6s steps(6) infinite;
+}
+@keyframes grain{
+  0%{transform:translate(0,0)}    20%{transform:translate(-4%,3%)}
+  40%{transform:translate(2%,-5%)}60%{transform:translate(-3%,2%)}
+  80%{transform:translate(4%,-2%)}100%{transform:translate(0,0)}
+}
+
+/* ===========================================================================
+   4 · PRELOADER  (#1 — minimal counter + split-curtain wipe reveal)
+   Inspiration: editorial loaders on Awwwards SOTD; counter + clip-path split.
+   =========================================================================== */
+#preloader{
+  position:fixed;inset:0;z-index:9999;background:var(--ink);color:var(--paper);
+  display:grid;place-items:center;
+}
+#preloader .pl-inner{overflow:hidden}
+#preloader .pl-count{
+  font-family:var(--ff-display);font-weight:600;
+  font-size:clamp(4rem,20vw,18rem);line-height:1;letter-spacing:-.04em;
+  display:flex;align-items:baseline;gap:.1em;
+}
+#preloader .pl-count small{font-size:.18em;letter-spacing:.2em;opacity:.5}
+.pl-curtain{position:fixed;inset:0;z-index:9998;background:var(--ink);pointer-events:none}
+
+/* ===========================================================================
+   5 · (custom magnetic cursor removed — native cursor is used)
+       The subtle magnetic *pull* on [data-magnetic] buttons is kept; it moves
+       the button toward the pointer but leaves the normal OS cursor visible.
+   =========================================================================== */
+
+/* ===========================================================================
+   6 · NAV  (minimal — monogram + hidden full-screen overlay menu)
+   Inspiration: hidden-menu / full-screen overlay nav pattern.
+   =========================================================================== */
+.nav{
+  position:fixed;top:0;left:0;width:100%;z-index:8000;
+  display:flex;justify-content:space-between;align-items:center;
+  padding:1.4rem var(--pad);mix-blend-mode:difference;color:var(--paper);
+}
+.nav .mark{font-family:var(--ff-display);font-weight:700;font-size:1.4rem;letter-spacing:-.03em}
+.nav .mark b{color:var(--lime)}
+.menu-btn{
+  display:flex;align-items:center;gap:.6rem;background:none;border:0;
+  color:inherit;cursor:pointer;font-family:var(--ff-body);
+}
+.menu-btn .bars{display:flex;flex-direction:column;gap:4px}
+.menu-btn .bars i{width:24px;height:2px;background:currentColor;transition:transform .4s var(--ease)}
+.menu-btn[aria-expanded="true"] .bars i:first-child{transform:translateY(6px) rotate(45deg)}
+.menu-btn[aria-expanded="true"] .bars i:last-child{transform:translateY(-6px) rotate(-45deg)}
+
+.overlay{
+  position:fixed;inset:0;z-index:7900;background:var(--ink);color:var(--paper);
+  display:flex;flex-direction:column;justify-content:center;gap:.2rem;
+  padding:var(--pad);clip-path:inset(0 0 100% 0);
+  transition:clip-path .8s var(--ease-in-out);pointer-events:none;
+}
+.overlay.open{clip-path:inset(0 0 0% 0);pointer-events:auto}
+.overlay a{
+  font-family:var(--ff-display);font-weight:600;
+  font-size:clamp(2.4rem,9vw,7rem);line-height:1;letter-spacing:-.02em;
+  width:max-content;transition:color .3s, padding-left .4s var(--ease);
+}
+.overlay a:hover{color:var(--lime);padding-left:.4em}
+.overlay .ov-foot{margin-top:3rem;display:flex;gap:2rem;flex-wrap:wrap;
+  font-size:var(--fs-mono);letter-spacing:.18em;text-transform:uppercase;opacity:.6}
+
+/* ===========================================================================
+   7 · HERO  (#3 — kinetic mask reveal + word-swap loop)
+   Inspiration: hero-only kinetic type (metabole); SplitType char stagger
+   from behind clip masks; slow gradient-mesh background.
+   =========================================================================== */
+.hero{min-height:100svh;display:flex;flex-direction:column;justify-content:center;
+  padding-top:clamp(6rem,14vh,9rem);overflow:hidden}
+/* slow-moving gradient mesh, lime + ink blobs drifting behind type */
+.hero-mesh{position:absolute;inset:0;z-index:0;pointer-events:none;filter:blur(60px);opacity:.55}
+.hero-mesh i{position:absolute;border-radius:50%;mix-blend-mode:multiply;
+  animation:drift 22s var(--ease-in-out) infinite alternate}
+.hero-mesh i:nth-child(1){width:46vw;height:46vw;background:var(--lime);top:-8%;left:-6%}
+.hero-mesh i:nth-child(2){width:40vw;height:40vw;background:#9fd0ff;bottom:-12%;right:-4%;animation-delay:-7s}
+.hero-mesh i:nth-child(3){width:30vw;height:30vw;background:#ffcaa8;top:30%;left:40%;animation-delay:-13s}
+@keyframes drift{
+  0%{transform:translate(0,0) scale(1)}
+  100%{transform:translate(6%,-8%) scale(1.25)}
+}
+.hero .wrap{position:relative;z-index:1}
+.hero-eyebrow{display:flex;gap:1.2rem;align-items:center;margin-bottom:2rem;
+  opacity:0;transform:translateY(12px)}
+.hero-eyebrow .dot{width:9px;height:9px;border-radius:50%;background:var(--lime);
+  box-shadow:0 0 0 4px rgba(200,255,0,.25)}
+.hero h1{font-size:var(--fs-mega);font-weight:600}
+.hero h1 .line{overflow:hidden;display:block}
+.hero h1 .word-swap{display:inline-flex;flex-direction:column;overflow:hidden;
+  vertical-align:bottom;height:1em;color:var(--ink)}
+.hero h1 .word-swap em{font-style:normal;display:block;height:1em;line-height:1;
+  background:var(--lime);padding:0 .12em;border-radius:.04em}
+.hero-sub{display:flex;justify-content:space-between;flex-wrap:wrap;gap:2rem;
+  margin-top:clamp(2rem,5vh,3.5rem);align-items:flex-end}
+.hero-sub p{max-width:34ch;font-size:var(--fs-lead);opacity:0;transform:translateY(12px)}
+
+/* shared CTA button — gooey magnetic fill */
+.btn{
+  --c:var(--ink);--t:var(--paper);
+  position:relative;display:inline-flex;align-items:center;gap:.8rem;
+  font-family:var(--ff-body);font-weight:700;font-size:1rem;letter-spacing:.02em;
+  padding:1.1rem 1.8rem;border-radius:100px;border:1.5px solid var(--c);
+  color:var(--c);overflow:hidden;cursor:pointer;background:none;
+  isolation:isolate;will-change:transform;
+}
+.btn::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--c);
+  border-radius:100px;transform:scale(0);transform-origin:bottom;
+  transition:transform .5s var(--ease)}
+.btn:hover{color:var(--t)}
+.btn:hover::before{transform:scale(1)}
+.btn .arrow{transition:transform .4s var(--ease)}
+.btn:hover .arrow{transform:translateX(4px)}
+
+/* ===========================================================================
+   8 · SECTION HEADERS  (line-by-line clip reveal — #4)
+   =========================================================================== */
+.sec-head{display:flex;justify-content:space-between;align-items:flex-end;
+  gap:2rem;flex-wrap:wrap;margin-bottom:clamp(2.5rem,6vh,5rem);
+  border-bottom:1px solid currentColor;padding-bottom:1.4rem}
+.sec-head .idx{font-family:var(--ff-body);font-weight:500;opacity:.5}
+.sec-head h2{font-size:var(--fs-h2)}
+.reveal-line{overflow:hidden;display:block}
+
+/* ===========================================================================
+   9 · SERVICES  (#6 — two columns; counter + lime flood on hover)
+   =========================================================================== */
+.services-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(2rem,5vw,5rem)}
+.col-head{display:flex;align-items:baseline;gap:1rem;margin-bottom:1.5rem}
+.col-head h3{font-size:var(--fs-h3)}
+.col-head .tag{font-size:var(--fs-mono);letter-spacing:.18em;text-transform:uppercase;
+  padding:.35rem .7rem;border:1px solid currentColor;border-radius:100px}
+.col-b .col-head .tag{background:var(--lime);border-color:var(--lime);color:var(--ink)}
+.svc-list{list-style:none}
+.svc{position:relative;display:flex;gap:1.2rem;align-items:flex-start;
+  padding:1.4rem 1rem;border-top:1px solid rgba(13,13,13,.16);overflow:hidden}
+.svc:last-child{border-bottom:1px solid rgba(13,13,13,.16)}
+.svc .num{font-family:var(--ff-display);font-weight:500;font-size:1rem;opacity:.45;
+  min-width:2.4ch;transition:color .4s,transform .5s var(--ease)}
+.svc .svc-body strong{display:block;font-family:var(--ff-display);font-weight:500;
+  font-size:clamp(1.1rem,1.7vw,1.4rem);margin-bottom:.2rem}
+.svc .svc-body span{opacity:.6;font-size:.92rem}
+/* lime flood from left on hover */
+.svc::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--lime);
+  transform:translateX(-101%);transition:transform .5s var(--ease-in-out)}
+.svc{z-index:0}
+.svc:hover::before{transform:translateX(0)}
+.svc:hover .num{transform:translateX(4px);color:var(--ink)}
+.svc:hover .svc-body span{opacity:.85}
+
+/* contextual CIS note under column B */
+.cis-note{margin-top:1.8rem;padding:1.6rem;border-radius:14px;
+  background:var(--ink);color:var(--paper);font-size:1rem;line-height:1.55}
+.cis-note b{color:var(--lime)}
+
+/* ===========================================================================
+   10 · PORTFOLIO  (#7 — full-bleed cards, color reveal from bottom on hover)
+   Inspiration: dramatic editorial project cards; title scale + tag slide.
+   =========================================================================== */
+.work-grid{display:grid;gap:clamp(1rem,2vw,1.6rem)}
+.card{position:relative;display:block;border-radius:18px;overflow:hidden;
+  min-height:clamp(330px,46vh,560px);background:var(--ink);color:var(--paper);
+  padding:clamp(1.4rem,3vw,2.6rem);display:flex;flex-direction:column;
+  justify-content:flex-end;isolation:isolate}
+/* card colour fill rises from the bottom on hover */
+.card .fill{position:absolute;inset:0;z-index:-1;transform:translateY(101%);
+  transition:transform .6s var(--ease-in-out)}
+.card:hover .fill{transform:translateY(0)}
+.card[data-c="1"] .fill{background:#FF4D2E}
+.card[data-c="2"] .fill{background:var(--lime)}
+.card[data-c="3"] .fill{background:#1400FF}
+.card:hover{color:var(--ink)}
+.card[data-c="1"]:hover,.card[data-c="3"]:hover{color:var(--paper)}
+.card .ct{display:flex;gap:.6rem;margin-bottom:1rem;flex-wrap:wrap}
+.card .ct span{font-size:var(--fs-mono);letter-spacing:.14em;text-transform:uppercase;
+  padding:.3rem .7rem;border:1px solid currentColor;border-radius:100px;
+  transform:translateY(8px);opacity:0;transition:transform .5s var(--ease) .05s,opacity .5s .05s}
+.card:hover .ct span{transform:translateY(0);opacity:1}
+.card h3{font-size:clamp(2rem,5vw,4rem);transition:transform .55s var(--ease);transform-origin:left bottom}
+.card:hover h3{transform:scale(1.06)}
+.card .desc{max-width:42ch;margin-top:.7rem;opacity:.7;font-size:1rem}
+.card .view{display:inline-flex;align-items:center;gap:.5rem;margin-top:1.4rem;
+  font-weight:700;width:max-content;opacity:0;transform:translateY(10px);
+  transition:opacity .4s .1s,transform .4s var(--ease) .1s}
+.card:hover .view{opacity:1;transform:translateY(0)}
+/* animated underline on the View link */
+.card .view u{position:relative;text-decoration:none}
+.card .view u::after{content:"";position:absolute;left:0;bottom:-2px;height:1.5px;
+  width:0;background:currentColor;transition:width .45s var(--ease)}
+.card:hover .view u::after{width:100%}
+@media(min-width:900px){
+  .work-grid{grid-template-columns:repeat(2,1fr)}
+  .card:first-child{grid-column:1 / -1}   /* hero card full width */
+}
+
+/* ===========================================================================
+   11 · CIS EXPLAINER  (inverted section + animated counting stats — #4/#8)
+   =========================================================================== */
+.cis{background:var(--ink);color:var(--paper)}
+.cis .sec-head{border-color:rgba(240,237,232,.25)}
+.cis h2 em{font-style:normal;color:var(--lime)}
+.cis-lead{max-width:46ch;font-size:var(--fs-lead);opacity:.82;margin-bottom:clamp(3rem,8vh,5rem)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;
+  border-top:1px solid rgba(240,237,232,.2)}
+.stat{padding:2rem 0;border-right:1px solid rgba(240,237,232,.2)}
+.stat:last-child{border-right:0}
+.stat .big{font-family:var(--ff-display);font-weight:600;
+  font-size:clamp(3rem,9vw,7rem);line-height:.9;letter-spacing:-.03em;color:var(--lime)}
+.stat .lbl{margin-top:.6rem;font-size:var(--fs-mono);letter-spacing:.16em;
+  text-transform:uppercase;opacity:.6}
+@media(max-width:680px){.stats{grid-template-columns:1fr}
+  .stat{border-right:0;border-bottom:1px solid rgba(240,237,232,.2)}}
+
+/* ===========================================================================
+   12 · CONTACT  (#9 — full-screen takeover; huge typographic contacts)
+   =========================================================================== */
+.contact{min-height:100svh;display:flex;flex-direction:column;justify-content:center;
+  background:var(--lime);color:var(--ink)}
+.contact .pre{font-size:var(--fs-mono);letter-spacing:.2em;text-transform:uppercase;
+  margin-bottom:1.5rem}
+.contact h2{font-size:clamp(2.6rem,9vw,8rem);margin-bottom:clamp(2.5rem,7vh,4rem)}
+.contacts{display:grid;gap:1px;background:rgba(13,13,13,.18);
+  border-block:1px solid rgba(13,13,13,.18)}
+.contact-row{background:var(--lime);display:flex;justify-content:space-between;
+  align-items:center;gap:1rem;padding:1.6rem .2rem;flex-wrap:wrap;
+  transition:padding-left .45s var(--ease),background-color .4s}
+.contact-row .label{font-size:var(--fs-mono);letter-spacing:.16em;text-transform:uppercase;opacity:.55}
+.contact-row .val{font-family:var(--ff-display);font-weight:500;
+  font-size:clamp(1.6rem,5vw,3.4rem);letter-spacing:-.02em}
+.contact-row:hover{padding-left:1.4rem;background:#d8ff44}
+/* styled (non-functional) mini form aesthetic */
+.mini-form{margin-top:clamp(2.5rem,6vh,4rem);display:flex;gap:.8rem;flex-wrap:wrap;
+  max-width:620px}
+.mini-form input{flex:1 1 220px;background:transparent;border:0;border-bottom:1.5px solid var(--ink);
+  padding:.9rem .2rem;font-family:var(--ff-body);font-size:1.05rem;color:var(--ink)}
+.mini-form input::placeholder{color:rgba(13,13,13,.45)}
+.mini-form input:focus{outline:none;border-color:var(--ink)}
+.mini-form .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0;pointer-events:none}
+.form-status{flex:1 1 100%;min-height:1.2em;font-weight:500;font-size:.95rem;
+  letter-spacing:.01em;opacity:0;transform:translateY(4px);
+  transition:opacity .35s var(--ease),transform .35s var(--ease)}
+.form-status.show{opacity:1;transform:translateY(0)}
+.btn:disabled{opacity:.55;pointer-events:none}
+.sign-off{margin-top:clamp(3rem,8vh,5rem);display:flex;justify-content:space-between;
+  flex-wrap:wrap;gap:1rem;border-top:1px solid rgba(13,13,13,.2);padding-top:1.4rem}
+.sign-off .big{font-family:var(--ff-display);font-weight:500;font-size:clamp(1.4rem,4vw,2.4rem)}
+
+/* marquee strip between sections (kinetic type transition — #8) */
+.marquee{background:var(--ink);color:var(--paper);overflow:hidden;
+  padding:1.1rem 0;white-space:nowrap;border-block:1px solid var(--ink)}
+.marquee .track{display:inline-flex;gap:2.5rem;will-change:transform;
+  animation:scroll-x 26s linear infinite}
+.marquee span{font-family:var(--ff-display);font-weight:500;font-size:clamp(1.4rem,3vw,2.4rem);
+  letter-spacing:-.01em;display:inline-flex;align-items:center;gap:2.5rem}
+.marquee span::after{content:"✺";color:var(--lime);font-size:.7em}
+@keyframes scroll-x{to{transform:translateX(-50%)}}
+
+/* ===========================================================================
+   13 · RESPONSIVE
+   =========================================================================== */
+@media(max-width:780px){
+  .services-grid{grid-template-columns:1fr}
+  .hero-sub{flex-direction:column;align-items:flex-start}
+  .nav .menu-btn span.lbl{display:none}
+}
+
+/* ===========================================================================
+   14 · REDUCED MOTION  (kill heavy motion, keep content visible)
+   =========================================================================== */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;
+    transition-duration:.001ms!important;scroll-behavior:auto!important}
+  .grain,.hero-mesh{display:none}
+  #preloader{display:none}
+  .pl-curtain{display:none}
+  /* ensure JS-hidden elements are shown */
+  [data-anim],.hero-eyebrow,.hero-sub p{opacity:1!important;transform:none!important;clip-path:none!important}
+}
+</style>
+</head>
+
+<body>
+
+<!-- #10 grain -->
+<div class="grain" aria-hidden="true"></div>
+
+<!-- #1 preloader -->
+<div id="preloader" aria-hidden="true">
+  <div class="pl-inner">
+    <div class="pl-count"><span id="plnum">00</span><small>%</small></div>
+  </div>
+</div>
+<div class="pl-curtain" id="curtainL" aria-hidden="true"></div>
+<div class="pl-curtain" id="curtainR" aria-hidden="true" style="left:50%"></div>
+
+<!-- #6 nav -->
+<nav class="nav" aria-label="Primary">
+  <a href="#top" class="mark" data-cursor="Top">IVAN<b>/</b>STUDIO</a>
+  <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="overlay" data-cursor="Menu">
+    <span class="lbl mono">Menu</span>
+    <span class="bars"><i></i><i></i></span>
+  </button>
+</nav>
+
+<!-- full-screen overlay menu -->
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-label="Menu">
+  <a href="#work" class="ov-link">Work</a>
+  <a href="#services" class="ov-link">Services</a>
+  <a href="#cis" class="ov-link">CIS Market</a>
+  <a href="#contact" class="ov-link">Contact</a>
+  <div class="ov-foot">
+    <span>@trlktm</span><span>ivan.ktmhusq@gmail.com</span><span>Based remotely · Available globally</span>
+  </div>
+</div>
+
+<main id="top">
+
+  <!-- =================== HERO =================== -->
+  <header class="hero" id="hero">
+    <div class="hero-mesh" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="wrap">
+      <div class="hero-eyebrow" data-anim>
+        <span class="dot"></span>
+        <span class="mono">Creative studio · Brand · Web · CIS reach</span>
+      </div>
+
+      <!-- #3 kinetic headline: lines clip-mask up, last word swaps in a loop -->
+      <h1 id="heroTitle">
+        <span class="line"><span class="i">West design.</span></span>
+        <span class="line"><span class="i">East
+          <span class="word-swap" id="wordSwap" aria-label="reach">
+            <em>reach.</em><em>scale.</em><em>demand.</em>
+          </span></span>
+        </span>
+      </h1>
+
+      <div class="hero-sub">
+        <p data-anim>I build brand identities, custom websites and campaigns for
+          European streetwear &amp; youth-fashion labels — then open the door to a
+          280-million-person market most of your competitors can't see.</p>
+        <a href="#contact" class="btn" data-cursor="Go" data-magnetic>
+          <span>Let's Talk</span><span class="arrow" aria-hidden="true">→</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- kinetic marquee transition strip (#8) -->
+  <div class="marquee" aria-hidden="true">
+    <div class="track">
+      <span>Brand identity</span><span>Web design</span><span>AI campaigns</span>
+      <span>CIS market entry</span><span>Motion</span><span>E-commerce</span>
+      <span>Brand identity</span><span>Web design</span><span>AI campaigns</span>
+      <span>CIS market entry</span><span>Motion</span><span>E-commerce</span>
+    </div>
+  </div>
+
+  <!-- =================== SERVICES =================== -->
+  <section id="services">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <span class="idx reveal-line"><span class="i">(01)</span></span>
+          <h2 class="reveal-line"><span class="i">What I do</span></h2>
+        </div>
+        <p class="mono reveal-line"><span class="i">Two engines · One brand</span></p>
+      </div>
+
+      <div class="services-grid">
+        <!-- Column A -->
+        <div class="col col-a">
+          <div class="col-head">
+            <h3>Creative &amp; Digital</h3>
+            <span class="tag">A</span>
+          </div>
+          <ul class="svc-list">
+            <li class="svc" data-anim><span class="num">01</span><span class="svc-body"><strong>Website design &amp; development</strong><span>Custom builds. No templates, no theme-shop sameness.</span></span></li>
+            <li class="svc" data-anim><span class="num">02</span><span class="svc-body"><strong>Brand identity systems</strong><span>Logo, type, colour, guidelines — a kit you can run with.</span></span></li>
+            <li class="svc" data-anim><span class="num">03</span><span class="svc-body"><strong>AI-powered campaign visuals</strong><span>Ad creatives &amp; key art produced fast, on-brand.</span></span></li>
+            <li class="svc" data-anim><span class="num">04</span><span class="svc-body"><strong>Social content production</strong><span>Reels, editorial shoot direction, lookbook layouts.</span></span></li>
+            <li class="svc" data-anim><span class="num">05</span><span class="svc-body"><strong>UX/UI for e-commerce</strong><span>Shopify &amp; custom storefronts that actually convert.</span></span></li>
+            <li class="svc" data-anim><span class="num">06</span><span class="svc-body"><strong>Motion &amp; short-form video</strong><span>Motion graphics and cuts built for the feed.</span></span></li>
+          </ul>
+        </div>
+
+        <!-- Column B -->
+        <div class="col col-b">
+          <div class="col-head">
+            <h3>CIS Market Entry</h3>
+            <span class="tag">B · Edge</span>
+          </div>
+          <ul class="svc-list">
+            <li class="svc" data-anim><span class="num">01</span><span class="svc-body"><strong>Placement on CIS platforms</strong><span>VK, Telegram channels, local marketplaces.</span></span></li>
+            <li class="svc" data-anim><span class="num">02</span><span class="svc-body"><strong>Influencer &amp; blogger partnerships</strong><span>Russia, Kazakhstan, Ukraine — vetted, on-tone.</span></span></li>
+            <li class="svc" data-anim><span class="num">03</span><span class="svc-body"><strong>Localized campaign strategy</strong><span>Your European voice, adapted — not lost in translation.</span></span></li>
+            <li class="svc" data-anim><span class="num">04</span><span class="svc-body"><strong>Market research</strong><span>Audience size, competitor mapping, pricing position.</span></span></li>
+            <li class="svc" data-anim><span class="num">05</span><span class="svc-body"><strong>End-to-end campaign management</strong><span>Brief → execution → reporting. One point of contact.</span></span></li>
+          </ul>
+          <!-- contextual WHY note -->
+          <div class="cis-note">
+            The CIS region — Russia, Kazakhstan, Ukraine and neighbouring markets —
+            represents <b>280M+ consumers</b> with a rapidly growing appetite for
+            Western streetwear and youth culture. Most European brands have
+            <b>zero presence</b> there. That's the gap.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =================== PORTFOLIO =================== -->
+  <section id="work">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <span class="idx reveal-line"><span class="i">(02)</span></span>
+          <h2 class="reveal-line"><span class="i">Selected work</span></h2>
+        </div>
+        <p class="mono reveal-line"><span class="i">Concepts &amp; live builds</span></p>
+      </div>
+
+      <div class="work-grid">
+        <!-- real live build → links to the full case page (brand-eu copy, own back-link) -->
+        <a class="card" href="work-porsche.html" data-c="1" data-anim>
+          <div class="fill" aria-hidden="true"></div>
+          <div class="ct"><span>Web Design</span></div>
+          <h3>Porsche Dealer Concept</h3>
+          <p class="desc">An automotive-luxury landing page — restraint, depth and weight, built to make a showroom feel inevitable.</p>
+          <span class="view"><u>View Project</u> <span aria-hidden="true">→</span></span>
+        </a>
+
+        <!-- concept → routes to contact (no live page yet) -->
+        <a class="card" href="#contact" data-c="2" data-anim>
+          <div class="fill" aria-hidden="true"></div>
+          <div class="ct"><span>Branding</span><span>Web</span></div>
+          <h3>KRAST Label</h3>
+          <p class="desc">Full identity &amp; lookbook site for an Eastern-European streetwear label — raw type, cold palette, real attitude.</p>
+          <span class="view"><u>Request the case</u> <span aria-hidden="true">→</span></span>
+        </a>
+
+        <a class="card" href="#contact" data-c="3" data-anim>
+          <div class="fill" aria-hidden="true"></div>
+          <div class="ct"><span>E-commerce</span><span>Campaign</span></div>
+          <h3>Arctic Drop</h3>
+          <p class="desc">Limited-drop outdoor/streetwear storefront concept — countdown energy, scarcity mechanics, frictionless checkout.</p>
+          <span class="view"><u>Request the case</u> <span aria-hidden="true">→</span></span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- =================== CIS EXPLAINER (inverted) =================== -->
+  <section class="cis" id="cis">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <span class="idx reveal-line"><span class="i">(03)</span></span>
+          <h2 class="reveal-line"><span class="i">The opportunity</span></h2>
+        </div>
+        <p class="mono reveal-line"><span class="i">CIS market</span></p>
+      </div>
+
+      <h2 style="font-size:var(--fs-h2);max-width:18ch;margin-bottom:1.4rem">
+        Your next audience <em>doesn't speak English</em> yet.
+      </h2>
+      <p class="cis-lead">A fast-growing youth-culture scene, under-served by Western
+        brands and hungry for authenticity and quality over local mass-market
+        product. Get in early — before the gap closes.</p>
+
+      <!-- animated counting stats (#4) -->
+      <div class="stats">
+        <div class="stat"><div class="big" data-count="280" data-suffix="M+">0</div><div class="lbl">Consumers</div></div>
+        <div class="stat"><div class="big" data-count="12" data-suffix="">0</div><div class="lbl">Countries</div></div>
+        <div class="stat"><div class="big" data-count="0" data-suffix="" data-zero="0">0</div><div class="lbl">Competition from most EU labels</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =================== CONTACT (full-screen takeover) =================== -->
+  <section class="contact" id="contact">
+    <div class="wrap">
+      <p class="pre">(04) — Let's build something</p>
+      <h2 class="reveal-line"><span class="i">Let's talk.</span></h2>
+
+      <div class="contacts">
+        <a class="contact-row" href="https://t.me/trlktm" target="_blank" rel="noopener" data-cursor="Open" data-magnetic>
+          <span class="label">Telegram</span><span class="val">@trlktm</span>
+        </a>
+        <a class="contact-row" href="mailto:ivan.ktmhusq@gmail.com?subject=Project%20enquiry%20—%20brand%20%2F%20web%20%2F%20CIS" data-cursor="Email" data-magnetic>
+          <span class="label">Email</span><span class="val">ivan.ktmhusq@gmail.com</span>
+        </a>
+      </div>
+
+      <!-- working brief form — submits to email via FormSubmit (no backend needed) -->
+      <form class="mini-form" id="briefForm" aria-label="Send a brief">
+        <input type="text"  name="name"    placeholder="Your name / label" aria-label="Your name or label" required />
+        <input type="email" name="email"   placeholder="Your email" aria-label="Your email" required />
+        <input type="text"  name="message" placeholder="What are you building?" aria-label="What are you building" required />
+        <!-- FormSubmit settings -->
+        <input type="hidden" name="_subject" value="New brief — IVAN/STUDIO site" />
+        <input type="hidden" name="_template" value="table" />
+        <!-- honeypot: bots fill this, humans don't -->
+        <input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
+        <button class="btn" type="submit" data-magnetic>
+          <span>Send brief</span><span class="arrow" aria-hidden="true">→</span>
+        </button>
+        <p class="form-status" id="formStatus" role="status" aria-live="polite"></p>
+      </form>
+
+      <div class="sign-off">
+        <span class="big">Based remotely. Available globally.</span>
+        <span class="mono">© 2026 · IVAN/STUDIO</span>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ===========================================================================
+     SCRIPTS  ·  all libs via CDN (jsDelivr / cdnjs)
+     GSAP + ScrollTrigger · Lenis · SplitType
+     =========================================================================== -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.14/dist/lenis.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/split-type@0.3.4/umd/index.min.js"></script>
+
+<script>
+/* ===========================================================================
+   APP  ·  initialised after preloader, gated by prefers-reduced-motion
+   =========================================================================== */
+(function(){
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const hasGSAP = window.gsap;
+  if(hasGSAP) gsap.registerPlugin(ScrollTrigger);
+
+  /* -------- 1 · PRELOADER : count to 100, then split-curtain wipe ---------- */
+  function runPreloader(done){
+    const pl = document.getElementById('preloader');
+    if(reduce || !hasGSAP){ pl && pl.remove(); done(); return; }
+    const numEl = document.getElementById('plnum');
+    const obj = {v:0};
+    const tl = gsap.timeline({onComplete:done});
+    tl.to(obj,{v:100,duration:1.4,ease:'power2.inOut',
+      onUpdate:()=>{numEl.textContent = String(Math.round(obj.v)).padStart(2,'0');}});
+    // split-curtain reveal: counter lifts out, two ink panels part L/R
+    tl.to('#preloader .pl-count',{yPercent:-120,duration:.6,ease:'power3.in'},'+=0.15');
+    tl.to('#preloader',{autoAlpha:0,duration:.01});
+    tl.to('#curtainL',{xPercent:-100,duration:.9,ease:'power4.inOut'},'<');
+    tl.to('#curtainR',{xPercent:100,duration:.9,ease:'power4.inOut'},'<');
+    tl.add(()=>{ pl && pl.remove(); }, '>-0.1');
+  }
+
+  /* -------- 2 · LENIS smooth scroll, synced to GSAP ticker ----------------- */
+  function initLenis(){
+    if(reduce || !window.Lenis){ return null; }
+    const lenis = new Lenis({lerp:0.1, wheelMultiplier:1, smoothWheel:true});
+    if(hasGSAP){
+      lenis.on('scroll', ScrollTrigger.update);
+      gsap.ticker.add((t)=> lenis.raf(t*1000));
+      gsap.ticker.lagSmoothing(0);
+    } else {
+      function raf(t){ lenis.raf(t); requestAnimationFrame(raf); }
+      requestAnimationFrame(raf);
+    }
+    return lenis;
+  }
+
+  /* -------- anchor smooth-scroll (works with or without Lenis) -------------- */
+  function wireAnchors(lenis){
+    document.querySelectorAll('a[href^="#"]').forEach(a=>{
+      a.addEventListener('click',e=>{
+        const id = a.getAttribute('href');
+        if(id.length<2) return;
+        const target = document.querySelector(id);
+        if(!target) return;
+        e.preventDefault();
+        closeMenu();
+        if(lenis){ lenis.scrollTo(target,{offset:0,duration:1.2}); }
+        else { target.scrollIntoView({behavior: reduce?'auto':'smooth'}); }
+      });
+    });
+  }
+
+  /* -------- 3 · HERO kinetic reveal + looping word-swap --------------------- */
+  function initHero(){
+    if(!hasGSAP || reduce) return;
+    // lines slide up from behind their clip mask, staggered
+    gsap.set('.hero h1 .i',{yPercent:115});
+    const tl = gsap.timeline({delay:.1});
+    tl.to('.hero h1 .i',{yPercent:0,duration:1.1,stagger:.12,ease:'power4.out'})
+      .to('.hero-eyebrow',{opacity:1,y:0,duration:.7,ease:'power2.out'},'-=0.9')
+      .to('.hero-sub p',{opacity:1,y:0,duration:.7,ease:'power2.out'},'-=0.5');
+
+    // word swap loop (reach → scale → demand) — masked vertical shuffle
+    const swaps = gsap.utils.toArray('#wordSwap em');
+    const h = swaps[0].offsetHeight || 0;
+    let idx = 0;
+    gsap.delayedCall(2.4, function cycle(){
+      idx = (idx+1)%swaps.length;
+      gsap.to('#wordSwap',{y:-idx*h,duration:.6,ease:'power3.inOut'});
+      gsap.delayedCall(2.4, cycle);
+    });
+  }
+
+  /* -------- 4 · SCROLL REVEALS : varied, per-type animations ---------------- */
+  function initReveals(){
+    if(!hasGSAP || reduce) return;
+
+    // (a) section headers — line-by-line clip reveal (SplitType-style on .i)
+    gsap.utils.toArray('.reveal-line .i').forEach(el=>{
+      gsap.set(el,{yPercent:110});
+      gsap.to(el,{yPercent:0,duration:1,ease:'power4.out',
+        scrollTrigger:{trigger:el,start:'top 88%'}});
+    });
+
+    // (b) service rows — Y-slide + blur, staggered within each list
+    gsap.utils.toArray('.svc-list').forEach(list=>{
+      gsap.from(list.querySelectorAll('.svc'),{
+        y:34, autoAlpha:0, filter:'blur(8px)', duration:.8, stagger:.07, ease:'power3.out',
+        scrollTrigger:{trigger:list,start:'top 80%'}});
+    });
+
+    // (c) portfolio cards — clip-path wipe up + scale settle
+    gsap.utils.toArray('.card').forEach((card,i)=>{
+      gsap.fromTo(card,
+        {clipPath:'inset(14% 8% 14% 8% round 18px)', y:60, autoAlpha:.2},
+        {clipPath:'inset(0% 0% 0% 0% round 18px)', y:0, autoAlpha:1,
+         duration:1.1, ease:'power3.out',
+         scrollTrigger:{trigger:card,start:'top 85%'}});
+    });
+
+    // (d) CIS note — scale-from-center pop
+    gsap.from('.cis-note',{scale:.92,autoAlpha:0,duration:.8,ease:'back.out(1.4)',
+      scrollTrigger:{trigger:'.cis-note',start:'top 88%'}});
+
+    // (e) contact rows — horizontal slide-in
+    gsap.from('.contact-row',{x:-40,autoAlpha:0,duration:.7,stagger:.1,ease:'power3.out',
+      scrollTrigger:{trigger:'.contacts',start:'top 85%'}});
+
+    // (f) inverted-section colour flood : body bg flips while CIS is in view (#8)
+    ScrollTrigger.create({
+      trigger:'.cis', start:'top 55%', end:'bottom 45%',
+      onEnter:()=>document.body.style.background='#0D0D0D',
+      onLeave:()=>document.body.style.background='',
+      onEnterBack:()=>document.body.style.background='#0D0D0D',
+      onLeaveBack:()=>document.body.style.background='',
+    });
+  }
+
+  /* -------- 4b · ANIMATED STAT COUNTERS ------------------------------------ */
+  function initCounters(){
+    document.querySelectorAll('[data-count]').forEach(el=>{
+      const end = parseInt(el.dataset.count,10);
+      const suffix = el.dataset.suffix || '';
+      if(reduce || !hasGSAP){ el.textContent = end + suffix; return; }
+      const o = {v:0};
+      gsap.to(o,{v:end,duration:1.6,ease:'power2.out',
+        scrollTrigger:{trigger:el,start:'top 90%'},
+        onUpdate:()=>{ el.textContent = Math.round(o.v) + suffix; }});
+    });
+  }
+
+  /* -------- MAGNETIC PULL on [data-magnetic] (native cursor kept) ---------- */
+  function initMagnetic(){
+    if(reduce || matchMedia('(pointer:coarse)').matches) return;
+    document.querySelectorAll('[data-magnetic]').forEach(el=>{
+      el.addEventListener('mousemove',e=>{
+        const r=el.getBoundingClientRect();
+        const mx=e.clientX-(r.left+r.width/2);
+        const my=e.clientY-(r.top+r.height/2);
+        el.style.transform=`translate(${mx*.25}px,${my*.35}px)`;
+      });
+      el.addEventListener('mouseleave',()=>{ el.style.transform=''; });
+    });
+  }
+
+  /* -------- 6(nav) · OVERLAY MENU ------------------------------------------ */
+  const menuBtn=document.getElementById('menuBtn');
+  const overlay=document.getElementById('overlay');
+  function openMenu(){ overlay.classList.add('open'); menuBtn.setAttribute('aria-expanded','true'); }
+  function closeMenu(){ overlay.classList.remove('open'); menuBtn.setAttribute('aria-expanded','false'); }
+  window.closeMenu = closeMenu;
+  menuBtn.addEventListener('click',()=>{
+    overlay.classList.contains('open') ? closeMenu() : openMenu();
+  });
+  addEventListener('keydown',e=>{ if(e.key==='Escape') closeMenu(); });
+
+  /* -------- CONTACT FORM : POST to email via FormSubmit (AJAX) -------------- */
+  function initForm(){
+    const form = document.getElementById('briefForm');
+    if(!form) return;
+    const status = document.getElementById('formStatus');
+    const btn = form.querySelector('button[type="submit"]');
+    /* FormSubmit endpoint. To keep the e-mail out of the page source, replace the
+       address below with your private random ALIAS from the FormSubmit activation
+       e-mail, e.g.  'https://formsubmit.co/ajax/ab12cd34ef56...'  — same behaviour,
+       address no longer exposed to scrapers. */
+    const ENDPOINT = 'https://formsubmit.co/ajax/ivan.ktmhusq@gmail.com';
+
+    function say(msg){ status.textContent = msg; status.classList.add('show'); }
+
+    form.addEventListener('submit', async (e)=>{
+      e.preventDefault();
+      if(form._honey && form._honey.value) return;        // bot trap
+      btn.disabled = true;
+      say('Sending…');
+      try{
+        const res = await fetch(ENDPOINT,{
+          method:'POST',
+          headers:{'Accept':'application/json','Content-Type':'application/json'},
+          body: JSON.stringify(Object.fromEntries(new FormData(form).entries()))
+        });
+        const data = await res.json().catch(()=>({}));
+        if(res.ok && (data.success === 'true' || data.success === true || res.status === 200)){
+          form.reset();
+          say('Sent ✺ I’ll be in touch soon.');
+        } else { throw new Error(data.message || 'failed'); }
+      }catch(err){
+        say('Couldn’t send — email me directly: ivan.ktmhusq@gmail.com');
+      }finally{
+        btn.disabled = false;
+      }
+    });
+  }
+
+  /* -------- BOOT ----------------------------------------------------------- */
+  function boot(){
+    const lenis = initLenis();
+    wireAnchors(lenis);
+    initHero();
+    initReveals();
+    initCounters();
+    initMagnetic();
+    initForm();
+    if(hasGSAP) ScrollTrigger.refresh();
+  }
+  runPreloader(boot);
+})();
+</script>
+</body>
+</html>

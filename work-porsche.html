@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- Security: restrict where resources may load from -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https://img.youtube.com data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; media-src https://www.w3schools.com; script-src 'self' 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Porsche Dealer Concept — IVAN/STUDIO</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Rajdhani:wght@300;400;500;600;700&family=Space+Grotesk:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --gold:#C9A84C;--gold-light:#E8C97A;--gold-dim:#8A6A28;
+  --black:#050505;--dark:#0A0A0A;--dark2:#111111;--dark3:#181818;
+  --carbon:#1E1E1E;--text:#F0EDE6;--text-dim:#8A8680;--text-muted:#4A4845;
+}
+html{scroll-behavior:smooth}
+body{background:var(--black);color:var(--text);font-family:'Space Grotesk',sans-serif;overflow-x:hidden}
+
+nav{position:fixed;top:0;left:0;right:0;z-index:1000;padding:24px 60px;display:flex;align-items:center;justify-content:space-between;background:linear-gradient(to bottom,rgba(5,5,5,.95),transparent);transition:background .4s}
+nav.scrolled{background:rgba(5,5,5,.97);border-bottom:1px solid rgba(201,168,76,.15)}
+.nav-logo{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:22px;letter-spacing:6px;color:var(--gold);text-decoration:none}
+.nav-logo span{color:var(--text);font-weight:300}
+.nav-links{display:flex;gap:36px;list-style:none}
+.nav-links a{font-family:'Rajdhani',sans-serif;font-weight:500;font-size:12px;letter-spacing:3px;color:var(--text-dim);text-decoration:none;text-transform:uppercase;transition:color .3s}
+.nav-links a:hover{color:var(--gold)}
+
+.hero{height:100vh;min-height:700px;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.hero-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.5;filter:saturate(.7) contrast(1.05);animation:heroZoom 18s ease-in-out infinite alternate}
+@keyframes heroZoom{from{transform:scale(1)}to{transform:scale(1.08)}}
+.hero-overlay{position:absolute;inset:0;background:radial-gradient(ellipse at center bottom,rgba(201,168,76,.06) 0%,transparent 70%),linear-gradient(to bottom,transparent 40%,var(--black) 100%)}
+.hero-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(201,168,76,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(201,168,76,.03) 1px,transparent 1px);background-size:60px 60px;animation:gridMove 20s linear infinite}
+@keyframes gridMove{0%{transform:translateY(0)}100%{transform:translateY(60px)}}
+.hero-content{position:relative;z-index:2;text-align:center;padding:0 40px;animation:heroIn 1.4s cubic-bezier(.16,1,.3,1) forwards;opacity:0;transform:translateY(40px)}
+@keyframes heroIn{to{opacity:1;transform:translateY(0)}}
+.hero-eyebrow{font-family:'Rajdhani',sans-serif;font-size:12px;letter-spacing:8px;color:var(--gold);text-transform:uppercase;margin-bottom:24px;display:flex;align-items:center;justify-content:center;gap:16px}
+.hero-eyebrow::before,.hero-eyebrow::after{content:'';width:40px;height:1px;background:var(--gold-dim)}
+.hero-title{font-family:'Cormorant Garamond',serif;font-size:clamp(64px,10vw,120px);font-weight:300;line-height:.9;color:var(--text);margin-bottom:8px;letter-spacing:-2px}
+.hero-title em{font-style:italic;color:var(--gold);display:block}
+.hero-year{font-family:'Rajdhani',sans-serif;font-size:clamp(80px,15vw,180px);font-weight:700;color:transparent;-webkit-text-stroke:1px rgba(201,168,76,.2);letter-spacing:-4px;line-height:1;display:block;margin-top:-20px}
+.hero-sub{font-size:15px;color:var(--text-dim);font-weight:300;letter-spacing:1px;margin:32px auto 48px;max-width:600px;line-height:1.6}
+.hero-cta{display:inline-flex;align-items:center;gap:12px;padding:16px 40px;border:1px solid var(--gold);color:var(--gold);font-family:'Rajdhani',sans-serif;font-size:13px;letter-spacing:4px;text-transform:uppercase;text-decoration:none;transition:all .4s;position:relative;overflow:hidden}
+.hero-cta::before{content:'';position:absolute;inset:0;background:var(--gold);transform:translateX(-100%);transition:transform .4s cubic-bezier(.16,1,.3,1)}
+.hero-cta:hover::before{transform:translateX(0)}
+.hero-cta:hover{color:var(--black)}
+.hero-cta span{position:relative;z-index:1}
+.scroll-hint{position:absolute;bottom:40px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--text-muted);font-family:'Rajdhani',sans-serif;font-size:11px;letter-spacing:4px;animation:pulse 2s ease-in-out infinite}
+.scroll-hint::after{content:'';width:1px;height:40px;background:linear-gradient(to bottom,var(--gold-dim),transparent);animation:lineDown 2s ease-in-out infinite}
+@keyframes lineDown{0%,100%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}}
+@keyframes pulse{0%,100%{opacity:.4}50%{opacity:1}}
+
+.section-header{text-align:center;padding:100px 60px 60px}
+.section-tag{font-family:'Rajdhani',sans-serif;font-size:11px;letter-spacing:6px;color:var(--gold);text-transform:uppercase;margin-bottom:16px}
+.section-title{font-family:'Cormorant Garamond',serif;font-size:clamp(40px,5vw,64px);font-weight:300;color:var(--text);line-height:1.1}
+.section-title em{font-style:italic;color:var(--gold)}
+.gold-line{width:60px;height:1px;background:linear-gradient(to right,transparent,var(--gold),transparent);margin:24px auto 0}
+
+.models-container{padding:0 0 80px}
+.model-block{position:relative;min-height:70vh;display:grid;grid-template-columns:1fr 1fr;overflow:hidden;opacity:0;transform:translateY(60px);transition:opacity .9s ease,transform .9s ease;border-top:1px solid rgba(201,168,76,.08)}
+.model-block.visible{opacity:1;transform:translateY(0)}
+.model-block:nth-child(even){direction:rtl}
+.model-block:nth-child(even)>*{direction:ltr}
+.model-media{position:relative;overflow:hidden;min-height:560px;background:#000;display:flex;flex-direction:column}
+.yt-thumb{position:relative;width:100%;flex:1;min-height:560px;cursor:pointer;overflow:hidden;display:block;border:none;padding:0;background:#000}
+.yt-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.75);transition:filter .4s,transform .5s}
+.yt-thumb:hover img{filter:brightness(.55);transform:scale(1.04)}
+.yt-play-btn{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:80px;height:80px;border-radius:50%;background:rgba(201,168,76,.92);display:flex;align-items:center;justify-content:center;transition:transform .3s,background .3s;pointer-events:none}
+.yt-thumb:hover .yt-play-btn{transform:translate(-50%,-50%) scale(1.12);background:var(--gold)}
+.yt-play-icon{width:0;height:0;border-top:18px solid transparent;border-bottom:18px solid transparent;border-left:28px solid #000;margin-left:5px}
+.yt-label{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);white-space:nowrap;background:rgba(0,0,0,.6);border:1px solid rgba(201,168,76,.35);backdrop-filter:blur(8px);padding:8px 20px;font-family:'Rajdhani',sans-serif;font-size:12px;letter-spacing:3px;color:var(--text);text-transform:uppercase;pointer-events:none}
+.model-badge{position:absolute;top:16px;left:16px;z-index:10;padding:8px 20px;background:rgba(5,5,5,.75);border:1px solid rgba(201,168,76,.5);backdrop-filter:blur(12px);font-family:'Rajdhani',sans-serif;font-size:11px;letter-spacing:4px;color:var(--gold);text-transform:uppercase}
+.model-number{position:absolute;bottom:12px;right:16px;z-index:10;font-family:'Cormorant Garamond',serif;font-size:100px;font-weight:300;color:transparent;-webkit-text-stroke:1px rgba(201,168,76,.12);line-height:1;pointer-events:none}
+.play-icon{width:0;height:0;border-top:5px solid transparent;border-bottom:5px solid transparent;border-left:8px solid currentColor}
+
+.model-info{background:var(--dark2);padding:60px 56px;display:flex;flex-direction:column;justify-content:center;position:relative;overflow:hidden}
+.model-info::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,var(--gold-dim),transparent)}
+.model-category{font-family:'Rajdhani',sans-serif;font-size:11px;letter-spacing:5px;color:var(--gold);text-transform:uppercase;margin-bottom:12px}
+.model-name{font-family:'Cormorant Garamond',serif;font-size:clamp(36px,4vw,56px);font-weight:300;line-height:1;color:var(--text);margin-bottom:6px}
+.model-name em{font-style:italic;color:var(--gold)}
+.model-tagline{font-size:14px;color:var(--text-dim);line-height:1.7;margin-bottom:36px;max-width:440px;font-weight:300}
+
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:rgba(201,168,76,.1);margin-bottom:36px}
+.stat-cell{background:var(--dark2);padding:20px 16px;text-align:center;position:relative;overflow:hidden;transition:background .3s}
+.stat-cell::after{content:'';position:absolute;inset:0;background:radial-gradient(circle at center,rgba(201,168,76,.05),transparent);opacity:0;transition:opacity .3s}
+.stat-cell:hover::after{opacity:1}
+.stat-val{font-family:'Rajdhani',sans-serif;font-size:28px;font-weight:700;color:var(--gold);line-height:1;margin-bottom:4px}
+.stat-label{font-size:10px;letter-spacing:2px;color:var(--text-muted);text-transform:uppercase;font-family:'Rajdhani',sans-serif}
+
+.specs-title{font-family:'Rajdhani',sans-serif;font-size:11px;letter-spacing:5px;color:var(--gold);text-transform:uppercase;margin-bottom:16px;display:flex;align-items:center;gap:12px}
+.specs-title::after{content:'';flex:1;height:1px;background:rgba(201,168,76,.2)}
+.specs-grid{display:grid;grid-template-columns:1fr 1fr;gap:2px}
+.spec-item{padding:11px 0;border-bottom:1px solid rgba(255,255,255,.04);display:flex;flex-direction:column;gap:3px}
+.spec-key{font-size:10px;letter-spacing:2px;color:var(--text-muted);text-transform:uppercase;font-family:'Rajdhani',sans-serif}
+.spec-val{font-size:14px;color:var(--text);font-weight:400}
+.spec-val strong{color:#E8C97A;font-weight:500}
+
+.model-cta{margin-top:32px;display:flex;align-items:center;gap:20px}
+.btn-primary{display:inline-flex;align-items:center;gap:10px;padding:14px 32px;background:var(--gold);color:var(--black);font-family:'Rajdhani',sans-serif;font-size:12px;letter-spacing:4px;text-transform:uppercase;text-decoration:none;font-weight:600;transition:all .3s;position:relative;overflow:hidden}
+.btn-primary:hover{background:var(--gold-light)}
+.btn-ghost{display:inline-flex;align-items:center;gap:10px;padding:14px 24px;border:1px solid rgba(201,168,76,.3);color:var(--text-dim);font-family:'Rajdhani',sans-serif;font-size:12px;letter-spacing:3px;text-transform:uppercase;text-decoration:none;font-weight:500;transition:all .3s}
+.btn-ghost:hover{border-color:var(--gold);color:var(--gold)}
+
+.price-tag{position:absolute;top:40px;right:40px;text-align:right}
+.price-from{font-size:10px;letter-spacing:3px;color:var(--text-muted);text-transform:uppercase;font-family:'Rajdhani',sans-serif;display:block;margin-bottom:2px}
+.price-val{font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:400;color:var(--gold)}
+
+.powertype-badge{display:inline-flex;align-items:center;gap:6px;padding:5px 14px;margin-bottom:16px;font-family:'Rajdhani',sans-serif;font-size:10px;letter-spacing:3px;text-transform:uppercase;border-radius:2px}
+.pt-hybrid{background:rgba(30,160,80,.15);border:1px solid rgba(30,160,80,.35);color:#4eca80}
+.pt-electric{background:rgba(30,100,220,.15);border:1px solid rgba(30,100,220,.35);color:#5599ff}
+.pt-dot{width:6px;height:6px;border-radius:50%;background:currentColor}
+
+.highlight-strip{background:var(--gold);color:var(--black);padding:20px 0;overflow:hidden;white-space:nowrap}
+.strip-inner{display:inline-block;animation:stripScroll 28s linear infinite;font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:600;letter-spacing:4px;text-transform:uppercase}
+@keyframes stripScroll{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+
+.comparison-section{padding:100px 60px;background:var(--dark2);border-top:1px solid rgba(201,168,76,.08)}
+.comp-title{font-family:'Cormorant Garamond',serif;font-size:clamp(36px,4vw,56px);font-weight:300;text-align:center;color:var(--text);margin-top:12px}
+.comp-title em{font-style:italic;color:var(--gold)}
+.comp-table{width:100%;border-collapse:collapse;margin-top:60px}
+.comp-table th{padding:16px 20px;font-family:'Rajdhani',sans-serif;font-size:11px;letter-spacing:3px;color:var(--gold);text-transform:uppercase;text-align:left;border-bottom:1px solid rgba(201,168,76,.25)}
+.comp-table td{padding:14px 20px;font-size:14px;color:var(--text);border-bottom:1px solid rgba(255,255,255,.04);vertical-align:middle}
+.comp-table tr:hover td{background:rgba(201,168,76,.03)}
+.comp-table td:first-child{color:var(--text-dim)}
+.comp-fastest{color:var(--gold) !important;font-weight:500}
+
+footer{background:var(--black);padding:80px 60px 40px;border-top:1px solid rgba(201,168,76,.1)}
+.footer-logo{font-family:'Cormorant Garamond',serif;font-size:48px;font-weight:300;color:var(--text);margin-bottom:8px}
+.footer-logo em{font-style:italic;color:var(--gold)}
+.footer-sub{font-size:13px;color:var(--text-muted);letter-spacing:3px;font-family:'Rajdhani',sans-serif;text-transform:uppercase;margin-bottom:48px}
+.footer-disclaimer{font-size:11px;color:var(--text-muted);opacity:.6;max-width:700px;line-height:1.7;margin-bottom:24px}
+.footer-bottom{display:flex;justify-content:space-between;align-items:center;border-top:1px solid rgba(255,255,255,.05);padding-top:24px;font-size:12px;color:var(--text-muted);font-family:'Rajdhani',sans-serif;letter-spacing:2px}
+
+@media(max-width:900px){
+  nav{padding:20px 24px}
+  .nav-links{display:none}
+  .model-block{grid-template-columns:1fr;direction:ltr !important}
+  .model-block:nth-child(even)>*{direction:ltr}
+  .model-media{min-height:56vw}
+  .model-info{padding:36px 24px}
+  .comparison-section{padding:60px 16px;overflow-x:auto}
+  .section-header{padding:60px 24px 40px}
+  .price-tag{top:24px;right:24px}
+  .nav-back{padding:7px 12px !important;font-size:10px !important}
+}
+.nav-left{display:flex;align-items:center;gap:22px}
+.nav-back{font-family:'Rajdhani',sans-serif;font-weight:600;font-size:11px;letter-spacing:3px;color:var(--text-dim);text-decoration:none;text-transform:uppercase;padding:8px 14px;border:1px solid rgba(201,168,76,.25);border-radius:2px;transition:color .3s,border-color .3s,background .3s}
+.nav-back:hover{color:var(--gold);border-color:var(--gold);background:rgba(201,168,76,.06)}
+.scroll-progress{position:fixed;top:0;left:0;height:3px;width:100%;transform:scaleX(0);transform-origin:left;background:linear-gradient(90deg,var(--gold),var(--gold-light));z-index:1001;will-change:transform}
+</style>
+</head>
+<body>
+
+<div class="scroll-progress" id="progress" aria-hidden="true"></div>
+
+<nav id="nav">
+  <div class="nav-left">
+    <a class="nav-back" href="brand-eu.html#work">&larr; Back to work</a>
+    <a class="nav-logo" href="#">PORSCHE<span> · 2026</span></a>
+  </div>
+  <ul class="nav-links">
+    <li><a href="#s911">911 Turbo S</a></li>
+    <li><a href="#staycan">Taycan GT</a></li>
+    <li><a href="#scayenne">Cayenne EV</a></li>
+    <li><a href="#scaycoupe">Cayenne Coupé</a></li>
+    <li><a href="#spanamera">Panamera</a></li>
+    <li><a href="#smacan">Macan GTS</a></li>
+    <li><a href="#compare">Сравнение</a></li>
+  </ul>
+</nav>
+
+<!-- ═══ HERO ═══ -->
+<section class="hero">
+  <img class="hero-video" src="https://img.youtube.com/vi/ZxayAsaCVEo/maxresdefault.jpg" alt="" aria-hidden="true" loading="eager">
+  <div class="hero-overlay"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-content">
+    <div class="hero-eyebrow">Модельный год</div>
+    <h1 class="hero-title">Porsche<br><em>эволюция</em></h1>
+    <span class="hero-year">2026</span>
+    <p class="hero-sub">Шесть флагманов. Три технологии привода. Одна одержимость совершенством — самый радикальный модельный год за всю историю Stuttgart.</p>
+    <a href="#s911" class="hero-cta"><span>Исследовать линейку</span></a>
+  </div>
+  <div class="scroll-hint">Scroll</div>
+</section>
+
+<!-- TICKER -->
+<div class="highlight-strip">
+  <div class="strip-inner">
+    911 TURBO S HYBRID &nbsp;·&nbsp; 701 Л.С. &nbsp;·&nbsp; 0–100 ЗА 2,7 СЕК &nbsp;·&nbsp;
+    TAYCAN TURBO GT &nbsp;·&nbsp; 1019 Л.С. &nbsp;·&nbsp; 0–100 ЗА 2,2 СЕК &nbsp;·&nbsp;
+    CAYENNE TURBO ELECTRIC &nbsp;·&nbsp; 1139 Л.С. &nbsp;·&nbsp; РЕКОРД PORSCHE &nbsp;·&nbsp;
+    CAYENNE COUPÉ ELECTRIC &nbsp;·&nbsp; FLYLINE &nbsp;·&nbsp; Cx=0.23 &nbsp;·&nbsp;
+    PANAMERA 4S E-HYBRID &nbsp;·&nbsp; DOLBY ATMOS &nbsp;·&nbsp;
+    MACAN GTS ELECTRIC &nbsp;·&nbsp; PPE PLATFORM &nbsp;·&nbsp; DIGITAL KEY &nbsp;·&nbsp;
+    911 TURBO S HYBRID &nbsp;·&nbsp; 701 Л.С. &nbsp;·&nbsp; 0–100 ЗА 2,7 СЕК &nbsp;·&nbsp;
+    TAYCAN TURBO GT &nbsp;·&nbsp; 1019 Л.С. &nbsp;·&nbsp; 0–100 ЗА 2,2 СЕК &nbsp;·&nbsp;
+    CAYENNE TURBO ELECTRIC &nbsp;·&nbsp; 1139 Л.С. &nbsp;·&nbsp; РЕКОРД PORSCHE &nbsp;·&nbsp;
+    CAYENNE COUPÉ ELECTRIC &nbsp;·&nbsp; FLYLINE &nbsp;·&nbsp; Cx=0.23 &nbsp;·&nbsp;
+    PANAMERA 4S E-HYBRID &nbsp;·&nbsp; DOLBY ATMOS &nbsp;·&nbsp;
+    MACAN GTS ELECTRIC &nbsp;·&nbsp; PPE PLATFORM &nbsp;·&nbsp; DIGITAL KEY &nbsp;·&nbsp;
+  </div>
+</div>
+
+<div class="section-header">
+  <div class="section-tag">6 моделей · 2026 модельный год</div>
+  <h2 class="section-title">Линейка, которая<br>переписывает <em>правила</em></h2>
+  <div class="gold-line"></div>
+</div>
+
+<div class="models-container">
+
+<!-- ═══ 01 · 911 TURBO S ═══ -->
+<section class="model-block" id="s911">
+  <div class="model-media">
+    <button class="yt-thumb" onclick="window.open('https://www.youtube.com/watch?v=ZxayAsaCVEo','_blank','noopener')" title="▶ Evo Magazine — Quicker Than a McLaren W1! 4K">
+      <img src="https://img.youtube.com/vi/ZxayAsaCVEo/maxresdefault.jpg" alt="▶ Evo Magazine — Quicker Than a McLaren W1! 4K" loading="lazy">
+      <div class="yt-play-btn"><div class="yt-play-icon"></div></div>
+      <div class="yt-label">▶ Evo Magazine — Quicker Than a McLaren W1! 4K</div>
+    </button>
+    <div class="model-badge">911 Turbo S · T-Hybrid · Дебют 2026</div>
+    <div class="model-number">01</div>
+  </div>
+  <div class="model-info">
+    <div class="price-tag">
+      <span class="price-from">от</span>
+      <span class="price-val">$272 650</span>
+    </div>
+    <div class="model-category">Спортивный автомобиль · Flagship</div>
+    <div class="powertype-badge pt-hybrid"><span class="pt-dot"></span>T-Hybrid Twin eTurbo</div>
+    <h2 class="model-name">911<br><em>Turbo S</em></h2>
+    <p class="model-tagline">Первый в истории 911 с гибридной системой Twin eTurbo — технологией прямо из 919 Hybrid Le Mans. Два электрических турбокомпрессора устраняют турбо-лаг. Нюрбургринг 7:03.92 — на 14 секунд быстрее предшественника.</p>
+    <div class="stats-row">
+      <div class="stat-cell"><div class="stat-val">701</div><div class="stat-label">л.с. суммарно</div></div>
+      <div class="stat-cell"><div class="stat-val">2.4с</div><div class="stat-label">0–60 mph</div></div>
+      <div class="stat-cell"><div class="stat-val">320</div><div class="stat-label">км/ч топ</div></div>
+    </div>
+    <div class="specs-title">Технические характеристики</div>
+    <div class="specs-grid">
+      <div class="spec-item"><span class="spec-key">Двигатель</span><span class="spec-val"><strong>3.6л Boxer-6</strong> Twin eTurbo</span></div>
+      <div class="spec-item"><span class="spec-key">Прирост мощности</span><span class="spec-val"><strong>+61 л.с.</strong> vs. предшественник</span></div>
+      <div class="spec-item"><span class="spec-key">Крутящий момент</span><span class="spec-val"><strong>800 Нм</strong> (590 lb-ft)</span></div>
+      <div class="spec-item"><span class="spec-key">АКБ гибрида</span><span class="spec-val"><strong>1.9 кВт·ч</strong> · 400V</span></div>
+      <div class="spec-item"><span class="spec-key">Коробка</span><span class="spec-val"><strong>8-ст. PDK</strong> + e-мотор</span></div>
+      <div class="spec-item"><span class="spec-key">Привод</span><span class="spec-val"><strong>PTM AWD</strong></span></div>
+      <div class="spec-item"><span class="spec-key">Масса</span><span class="spec-val"><strong>1 737 кг</strong></span></div>
+      <div class="spec-item"><span class="spec-key">¼ мили</span><span class="spec-val"><strong>~9.8 сек</strong></span></div>
+      <div class="spec-item"><span class="spec-key">Нюрбургринг</span><span class="spec-val"><strong>7:03.92</strong> (–14 сек)</span></div>
+      <div class="spec-item"><span class="spec-key">0–124 mph</span><span class="spec-val"><strong>8.4 сек</strong> (–0.5 сек)</span></div>
+    </div>
+    <div class="model-cta">
+      <a href="https://www.porsche.com/usa/models/911/911-turbo-models/911-turbo-s/" target="_blank" class="btn-primary">Конфигуратор</a>
+      <a href="https://www.edmunds.com/car-news/2026-porsche-911-turbo-s-hybrid-debut-first-look.html" target="_blank" class="btn-ghost">Полный обзор</a>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ 02 · TAYCAN TURBO GT ═══ -->
+<section class="model-block" id="staycan">
+  <div class="model-media">
+    <button class="yt-thumb" onclick="window.open('https://www.youtube.com/watch?v=9bsrHv2QG0o','_blank','noopener')" title="▶ Autocar — Should Tesla Be Scared? 4K">
+      <img src="https://img.youtube.com/vi/9bsrHv2QG0o/maxresdefault.jpg" alt="▶ Autocar — Should Tesla Be Scared? 4K" loading="lazy">
+      <div class="yt-play-btn"><div class="yt-play-icon"></div></div>
+      <div class="yt-label">▶ Autocar — Should Tesla Be Scared? 4K</div>
+    </button>
+    <div class="model-badge">Taycan Turbo GT · 1019 HP · EV Record</div>
+    <div class="model-number">02</div>
+  </div>
+  <div class="model-info">
+    <div class="price-tag">
+      <span class="price-from">от</span>
+      <span class="price-val">$230 000</span>
+    </div>
+    <div class="model-category">Электрический спорт-седан · Флагман EV</div>
+    <div class="powertype-badge pt-electric"><span class="pt-dot"></span>Полностью электрический · 800V</div>
+    <h2 class="model-name">Taycan<br><em>Turbo GT</em></h2>
+    <p class="model-tagline">Рекордные показатели на Нюрбургринге и Laguna Seca среди серийных электромобилей. Тормоза PCCB с суппортами Victory Gold. Пакет Weissach снижает массу и выводит разгон до 2.1 сек. Новый черновой Black Edition с 2026 г.</p>
+    <div class="stats-row">
+      <div class="stat-cell"><div class="stat-val">1019</div><div class="stat-label">л.с. (boost)</div></div>
+      <div class="stat-cell"><div class="stat-val">2.1с</div><div class="stat-label">0–60 mph</div></div>
+      <div class="stat-cell"><div class="stat-val">305</div><div class="stat-label">км/ч топ</div></div>
+    </div>
+    <div class="specs-title">Технические характеристики</div>
+    <div class="specs-grid">
+      <div class="spec-item"><span class="spec-key">Мощность (норм.)</span><span class="spec-val"><strong>~750 л.с.</strong></span></div>
+      <div class="spec-item"><span class="spec-key">Батарея</span><span class="spec-val"><strong>105 кВт·ч</strong> 800V</span></div>
+      <div class="spec-item"><span class="spec-key">Зарядка пиковая</span><span class="spec-val"><strong>320 кВт</strong></span></div>
+      <div class="spec-item"><span class="spec-key">Запас хода</span><span class="spec-val"><strong>до 445 км</strong> WLTP</span></div>
+      <div class="spec-item"><span class="spec-key">Кузов</span><span class="spec-val"><strong>Sedan / Sport Turismo</strong></span></div>
+      <div class="spec-item"><span class="spec-key">Тормоза</span><span class="spec-val"><strong>PCCB</strong> Victory Gold</span></div>
+      <div class="spec-item"><span class="spec-key">Active Ride</span><span class="spec-val"><strong>Стандарт</strong></span></div>
+      <div class="spec-item"><span class="spec-key">Weissach пакет</span><span class="spec-val"><strong>0–60: 2.1 сек</strong></span></div>
+      <div class="spec-item"><span class="spec-key">Аэродинамика</span><span class="spec-val"><strong>Активный задний спойлер</strong></span></div>
+      <div class="spec-item"><span class="spec-key">Интерьер</span><span class="spec-val"><strong>Carbon Fiber</strong> отделка</span></div>
+    </div>
+    <div class="model-cta">
+      <a href="https://www.porsche.com/usa/models/taycan/" target="_blank" class="btn-primary">Конфигуратор</a>
+      <a href="https://www.autoblog.com/cars/porsche/taycan/2026" target="_blank" class="btn-ghost">Тест-драйв</a>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ 03 · CAYENNE TURBO ELECTRIC ═══ -->
+<section class="model-block" id="scayenne">
+  <div class="model-media">
+    <button class="yt-thumb" onclick="window.open('https://www.youtube.com/watch?v=7AxsxDkZwK0','_blank','noopener')" title="▶ Vicki Butler-Henderson — Faster Than a GT3?!">
+      <img src="https://img.youtube.com/vi/7AxsxDkZwK0/maxresdefault.jpg" alt="▶ Vicki Butler-Henderson — Faster Than a GT3?!" loading="lazy">
+      <div class="yt-play-btn"><div class="yt-play-icon"></div></div>
+      <div class="yt-label">▶ Vicki Butler-Henderson — Faster Than a GT3?!</div>
+    </button>
+    <div class="model-badge">Cayenne Turbo Electric · Рекорд Porsche</div>
+    <div class="model-number">03</div>
+  </div>
+  <div class="model-info">
+    <div class="price-tag">
+      <span class="price-from">от</span>
+      <span class="price-val">$163 000</span>
+    </div>
+    <div class="model-category">Электрический SUV · IV поколение</div>
+    <div class="powertype-badge pt-electric"><span class="pt-dot"></span>Полностью электрический · PPE</div>
+    <h2 class="model-name">Cayenne<br><em>Turbo Electric</em></h2>
+    <p class="model-tagline">Самый мощный серийный Porsche всех времён. 1139 л.с. и 1500 Нм крутящего момента. Active Aeroblades выдвигаются из задних крыльев на скорости выше 55 км/ч. Push to Pass: +130 л.с. на 10 секунд. Рекуперация до 600 кВт.</p>
+    <div class="stats-row">
+      <div class="stat-cell"><div class="stat-val">1139</div><div class="stat-label">л.с. (launch)</div></div>
+      <div class="stat-cell"><div class="stat-val">2.4с</div><div class="stat-label">0–60 mph</div></div>
+      <div class="stat-cell"><div class="stat-val">260</div><div class="stat-label">км/ч топ</div></div>
+    </div>
+    <div class="specs-title">Технические характеристики</div>
+    <div class="specs-grid">
+      <div class="spec-item"><span class="spec-key">Крутящий момент</span><span class="spec-val"><strong>1500 Нм</strong> (1106 lb-ft)</span></div>
+      <div class="spec-item"><span class="spec-key">Мощность (норм.)</span><span class="spec-val"><strong>857 л.с.</strong></span></div>
+      <div class="spec-item"><span class="spec-key">Батарея нетто</span><span class="spec-val"><strong>108 кВт·ч</strong></span></div>
+      <div class="spec-item"><span class="spec-key">Зарядка пиковая</span><span class="spec-val"><strong>400 кВт</strong></span></div>
+      <div class="spec-item"><span class="spec-key">10→80%</span><span class="spec-val"><strong>&lt;16 мин</strong></span></div>
+      <div class="spec-item"><span class="spec-key">Буксировка</span><span class="spec-val"><strong>до 3500 кг</strong></span></div>
+      <div class="spec-item"><span class="spec-key">Рекуперация</span><span class="spec-val"><strong>600 кВт</strong> (804 л.с.)</span></div>
+      <div class="spec-item"><span class="spec-key">Active Aeroblades</span><span class="spec-val"><strong>Задние крылья</strong></span></div>
+      <div class="spec-item"><span class="spec-key">Масса</span><span class="spec-val"><strong>~2540 кг</strong></span></div>
+      <div class="spec-item"><span class="spec-key">¼ мили</span><span class="spec-val"><strong>9.9 сек</strong></span></div>
+    </div>
+    <div class="model-cta">
+      <a href="https://www.porsche.com/usa/models/cayenne/" target="_blank" class="btn-primary">Конфигуратор</a>
+      <a href="https://www.champion-porsche.com/blog/the-complete-2026-porsche-cayenne-electric-guide-every-model-every-spec-every-detail" target="_blank" class="btn-ghost">Полный гид</a>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ 04 · CAYENNE COUPÉ ELECTRIC ═══ -->
+<section class="model-block" id="scaycoupe">
+  <div class="model-media">
+    <button class="yt-thumb" onclick="window.open('https://www.youtube.com/watch?v=6weg1dpciP8','_blank','noopener')" title="▶ Porsche Official — Inspired by an icon">
+      <img src="https://img.youtube.com/vi/6weg1dpciP8/maxresdefault.jpg" alt="▶ Porsche Official — Inspired by an icon" loading="lazy">
+      <div class="yt-play-btn"><div class="yt-play-icon"></div></div>
+      <div class="yt-label">▶ Porsche Official — Inspired by an icon</div>
+    </button>
+    <div class="model-badge">Cayenne Coupé Electric · Premiere 2026</div>
+    <div class="model-number">04</div>
+  </div>
+  <div class="model-info">
+    <div class="price-tag">
+      <span class="price-from">от</span>
+      <span class="price-val">$107 900</span>
+    </div>
+    <div class="model-category">Электрический SUV-купе · Премьера 2026</div>
+    <div class="powertype-badge pt-electric"><span class="pt-dot"></span>Полностью электрический</div>
+    <h2 class="model-name">Cayenne<br><em>Coupé Electric</em></h2>
+    <p class="model-tagline">Силуэт Flyline — вдохновлённый линиями культового 911. Крыша опущена на 24 мм относительно SUV-версии. Коэффициент аэродинамического сопротивления Cx=0.23 даёт +18 км запаса хода. Три варианта мощности: Coupé / S Coupé / Turbo Coupé.</p>
+    <div class="stats-row">
+      <div class="stat-cell"><div class="stat-val">1139</div><div class="stat-label">л.с. Turbo Coupé</div></div>
+      <div class="stat-cell"><div class="stat-val">0.23</div><div class="stat-label">Cx</div></div>
+      <div class="stat-cell"><div class="stat-val">–24мм</div><div class="stat-label">высота vs SUV</div></div>
+    </div>
+    <div class="specs-title">Три варианта линейки</div>
+    <div class="specs-grid">
+      <div class="spec-item"><span class="spec-key">Coupé Electric</span><span class="spec-val"><strong>435 л.с.</strong> · 0–100: 4.7с · до 230 км/ч</span></div>
+      <div class="spec-item"><span class="spec-key">S Coupé Electric</span><span class="spec-val"><strong>657 л.с.</strong> · 0–100: 3.7с · до 250 км/ч</span></div>
+      <div class="spec-item"><span class="spec-key">Turbo Coupé Electric</span><span class="spec-val"><strong>1139 л.с.</strong> · 0–100: 2.4с · до 260 км/ч</span></div>
+      <div class="spec-item"><span class="spec-key">Батарея</span><span class="spec-val"><strong>108 кВт·ч</strong> нетто</span></div>
+      <div class="spec-item"><span class="spec-key">Flyline крыша</span><span class="spec-val"><strong>Вдохновлена 911</strong></span></div>
+      <div class="spec-item"><span class="spec-key">Спойлер</span><span class="spec-val"><strong>Адаптивный</strong> задний</span></div>
+      <div class="spec-item"><span class="spec-key">Active Aeroblades</span><span class="spec-val"><strong>Turbo Coupé</strong></span></div>
+      <div class="spec-item"><span class="spec-key">Стекло</span><span class="spec-val"><strong>Новый наклон</strong> ветрового</span></div>
+    </div>
+    <div class="model-cta">
+      <a href="https://www.porsche.com/stories/mobility/2026-porsche-cayenne-coupe-models/" target="_blank" class="btn-primary">Подробнее</a>
+      <a href="https://www.slashgear.com/2180969/2026-porsche-cayenne-coupe-electric-driven-verdict/" target="_blank" class="btn-ghost">Тест-драйв</a>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ 05 · PANAMERA ═══ -->
+<section class="model-block" id="spanamera">
+  <div class="model-media">
+    <button class="yt-thumb" onclick="window.open('https://www.youtube.com/watch?v=YQtEI8HpSzg','_blank','noopener')" title="▶ Panamera GTS 4K POV Drive">
+      <img src="https://img.youtube.com/vi/YQtEI8HpSzg/maxresdefault.jpg" alt="▶ Panamera GTS 4K POV Drive" loading="lazy">
+      <div class="yt-play-btn"><div class="yt-play-icon"></div></div>
+      <div class="yt-label">▶ Panamera GTS 4K POV Drive</div>
+    </button>
+    <div class="model-badge">Panamera 4S E-Hybrid · Обновление 2026</div>
+    <div class="model-number">05</div>
+  </div>
+  <div class="model-info">
+    <div class="price-tag">
+      <span class="price-from">от</span>
+      <span class="price-val">$115 800</span>
+    </div>
+    <div class="model-category">Luxury Executive Fastback</div>
+    <div class="powertype-badge pt-hybrid"><span class="pt-dot"></span>Plug-in E-Hybrid</div>
+    <h2 class="model-name">Panamera<br><em>4S E-Hybrid</em></h2>
+    <p class="model-tagline">Исполнительный фастбэк с ДНК спортивного автомобиля. Крупнейшее обновление мультимедиа — Amazon Alexa, Dolby Atmos в обоих аудиосистемах, App Center для сторонних приложений, 10 лет Porsche Connect бесплатно.</p>
+    <div class="stats-row">
+      <div class="stat-cell"><div class="stat-val">544</div><div class="stat-label">л.с. сумм.</div></div>
+      <div class="stat-cell"><div class="stat-val">3.7с</div><div class="stat-label">0–100 км/ч</div></div>
+      <div class="stat-cell"><div class="stat-val">298</div><div class="stat-label">км/ч топ</div></div>
+    </div>
+    <div class="specs-title">Технические характеристики</div>
+    <div class="specs-grid">
+      <div class="spec-item"><span class="spec-key">ДВС</span><span class="spec-val"><strong>2.9л V6</strong> Biturbo</span></div>
+      <div class="spec-item"><span class="spec-key">e-мотор</span><span class="spec-val"><strong>136 л.с.</strong></span></div>
+      <div class="spec-item"><span class="spec-key">PHEV батарея</span><span class="spec-val"><strong>~22 кВт·ч</strong></span></div>
+      <div class="spec-item"><span class="spec-key">Электропробег</span><span class="spec-val"><strong>~50 км</strong> WLTP</span></div>
+      <div class="spec-item"><span class="spec-key">Дисплеи</span><span class="spec-val"><strong>10.9" + 8.4" + 5.9"</strong></span></div>
+      <div class="spec-item"><span class="spec-key">Аудио</span><span class="spec-val"><strong>Burmester Dolby Atmos</strong></span></div>
+      <div class="spec-item"><span class="spec-key">Alexa</span><span class="spec-val"><strong>Amazon Alexa</strong> встроен</span></div>
+      <div class="spec-item"><span class="spec-key">Рейтинг</span><span class="spec-val"><strong>MotorTrend #4</strong> fastback</span></div>
+    </div>
+    <div class="model-cta">
+      <a href="https://www.porsche.com/usa/models/panamera/" target="_blank" class="btn-primary">Конфигуратор</a>
+      <a href="https://theexchange.porsche.com/en/model-comparison/porsche-lineup" target="_blank" class="btn-ghost">Сравнение</a>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ 06 · MACAN GTS ELECTRIC ═══ -->
+<section class="model-block" id="smacan">
+  <div class="model-media">
+    <button class="yt-thumb" onclick="window.open('https://www.youtube.com/watch?v=wxPaiOxG6QU','_blank','noopener')" title="▶ Driving.ca — Macan GTS First Drive">
+      <img src="https://img.youtube.com/vi/wxPaiOxG6QU/maxresdefault.jpg" alt="▶ Driving.ca — Macan GTS First Drive" loading="lazy">
+      <div class="yt-play-btn"><div class="yt-play-icon"></div></div>
+      <div class="yt-label">▶ Driving.ca — Macan GTS First Drive</div>
+    </button>
+    <div class="model-badge">Macan GTS Electric · Новинка 2026</div>
+    <div class="model-number">06</div>
+  </div>
+  <div class="model-info">
+    <div class="price-tag">
+      <span class="price-from">от</span>
+      <span class="price-val">~$85 900</span>
+    </div>
+    <div class="model-category">Compact Electric SUV · Новинка 2026</div>
+    <div class="powertype-badge pt-electric"><span class="pt-dot"></span>PPE · 800V</div>
+    <h2 class="model-name">Macan<br><em>GTS Electric</em></h2>
+    <p class="model-tagline">Абсолютная новинка 2026 года — Macan GTS Electric занимает место между 4S и Turbo в обновлённой линейке. PPE-платформа (Premium Platform Electric) совместной разработки Porsche и Audi. Porsche Digital Key для доступа со смартфона — дебют в линейке Macan.</p>
+    <div class="stats-row">
+      <div class="stat-cell"><div class="stat-val">~450</div><div class="stat-label">л.с.</div></div>
+      <div class="stat-cell"><div class="stat-val">~4.0с</div><div class="stat-label">0–100 км/ч</div></div>
+      <div class="stat-cell"><div class="stat-val">~480</div><div class="stat-label">км запас</div></div>
+    </div>
+    <div class="specs-title">Технические характеристики</div>
+    <div class="specs-grid">
+      <div class="spec-item"><span class="spec-key">Платформа</span><span class="spec-val"><strong>PPE</strong> Porsche/Audi</span></div>
+      <div class="spec-item"><span class="spec-key">Архитектура</span><span class="spec-val"><strong>800V</strong></span></div>
+      <div class="spec-item"><span class="spec-key">Привод</span><span class="spec-val"><strong>AWD</strong> два e-мотора</span></div>
+      <div class="spec-item"><span class="spec-key">Digital Key</span><span class="spec-val"><strong>NFC + UWB</strong></span></div>
+      <div class="spec-item"><span class="spec-key">GTS подвеска</span><span class="spec-val"><strong>Lowered –15 мм</strong></span></div>
+      <div class="spec-item"><span class="spec-key">Тормоза</span><span class="spec-val"><strong>PSCB</strong> покрытие</span></div>
+      <div class="spec-item"><span class="spec-key">Место в линейке</span><span class="spec-val"><strong>4S → GTS → Turbo</strong></span></div>
+      <div class="spec-item"><span class="spec-key">Дисплей</span><span class="spec-val"><strong>12.3"</strong> PCM + AR HUD</span></div>
+    </div>
+    <div class="model-cta">
+      <a href="https://www.porsche.com/usa/models/macan/" target="_blank" class="btn-primary">Конфигуратор</a>
+      <a href="https://www.champion-porsche.com/blog/2026-porsche-model-lineup-comparison-features-performance-specs/" target="_blank" class="btn-ghost">Сравнение</a>
+    </div>
+  </div>
+</section>
+
+</div><!-- /models-container -->
+
+<!-- ═══ COMPARE ═══ -->
+<section class="comparison-section" id="compare">
+  <div class="section-tag" style="text-align:center;margin-bottom:12px">Сравнительная таблица 2026</div>
+  <h2 class="comp-title">Все модели <em>в одном взгляде</em></h2>
+  <table class="comp-table">
+    <thead>
+      <tr>
+        <th>Модель</th>
+        <th>Тип привода</th>
+        <th>Макс. мощность</th>
+        <th>0–100 км/ч</th>
+        <th>Макс. скорость</th>
+        <th>Стартовая цена</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong style="color:var(--text)">911 Turbo S</strong></td>
+        <td><span class="powertype-badge pt-hybrid" style="display:inline-flex;margin:0;padding:4px 10px">T-Hybrid</span></td>
+        <td>701 л.с.</td>
+        <td>2.7 сек</td>
+        <td>320 км/ч</td>
+        <td>$272 650</td>
+      </tr>
+      <tr>
+        <td><strong style="color:var(--text)">Taycan Turbo GT</strong></td>
+        <td><span class="powertype-badge pt-electric" style="display:inline-flex;margin:0;padding:4px 10px">EV</span></td>
+        <td class="comp-fastest">1 019 л.с.</td>
+        <td class="comp-fastest">2.2 сек</td>
+        <td>305 км/ч</td>
+        <td>$230 000</td>
+      </tr>
+      <tr>
+        <td><strong style="color:var(--text)">Cayenne Turbo Electric</strong></td>
+        <td><span class="powertype-badge pt-electric" style="display:inline-flex;margin:0;padding:4px 10px">EV</span></td>
+        <td class="comp-fastest">1 139 л.с. ★</td>
+        <td>2.5 сек</td>
+        <td>260 км/ч</td>
+        <td>$163 000</td>
+      </tr>
+      <tr>
+        <td><strong style="color:var(--text)">Cayenne Turbo Coupé Electric</strong></td>
+        <td><span class="powertype-badge pt-electric" style="display:inline-flex;margin:0;padding:4px 10px">EV</span></td>
+        <td>1 139 л.с.</td>
+        <td>2.5 сек</td>
+        <td>260 км/ч</td>
+        <td>~$145 000</td>
+      </tr>
+      <tr>
+        <td><strong style="color:var(--text)">Panamera 4S E-Hybrid</strong></td>
+        <td><span class="powertype-badge pt-hybrid" style="display:inline-flex;margin:0;padding:4px 10px">PHEV</span></td>
+        <td>544 л.с.</td>
+        <td>3.7 сек</td>
+        <td>298 км/ч</td>
+        <td>$115 800</td>
+      </tr>
+      <tr>
+        <td><strong style="color:var(--text)">Macan GTS Electric</strong></td>
+        <td><span class="powertype-badge pt-electric" style="display:inline-flex;margin:0;padding:4px 10px">EV</span></td>
+        <td>~450 л.с.</td>
+        <td>~4.0 сек</td>
+        <td>~240 км/ч</td>
+        <td>~$85 900</td>
+      </tr>
+    </tbody>
+  </table>
+  <p style="margin-top:20px;font-size:11px;color:var(--text-muted);font-family:'Rajdhani',sans-serif;letter-spacing:1px">★ Самый мощный серийный Porsche в истории (апрель 2026)</p>
+</section>
+
+<!-- ═══ FOOTER ═══ -->
+<footer>
+  <div class="footer-logo">Porsche <em>2026</em></div>
+  <div class="footer-sub">Das Beste oder Nichts · Лучшее или ничего</div>
+  <p class="footer-disclaimer">
+    Данный лендинг создан на основе официальных пресс-релизов Porsche AG, материалов Edmunds, Car&Driver, Road&Track, Motor Trend, SlashGear и Champion Porsche (апрель–май 2026). Характеристики могут меняться в зависимости от рынка и комплектации. Все торговые марки принадлежат Porsche AG. Фотографии: Unsplash. Данный ресурс не является официальным сайтом Porsche.
+  </p>
+  <div class="footer-bottom">
+    <span>Porsche AG · Zuffenhausen, Stuttgart</span>
+    <span style="color:var(--gold)">Модельный год 2026</span>
+  </div>
+</footer>
+
+<script>
+// Nav
+window.addEventListener('scroll',()=>document.getElementById('nav').classList.toggle('scrolled',scrollY>60));
+
+// Reveal on scroll
+const obs=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible');}),{threshold:.08});
+document.querySelectorAll('.model-block').forEach(el=>obs.observe(el));
+
+// Counter animation
+function runCounters(container){
+  container.querySelectorAll('.stat-val').forEach(el=>{
+    if(el.dataset.done)return;el.dataset.done='1';
+    const orig=el.textContent.trim();
+    const num=parseFloat(orig.replace(/[^\d.]/g,''));
+    if(!num)return;
+    const suffix=orig.replace(num.toString().replace('.','\\.'),'')||'';
+    const t0=performance.now(),dur=1100;
+    (function step(now){
+      const p=Math.min((now-t0)/dur,1);
+      const e2=1-Math.pow(1-p,3);
+      const v=num*e2;
+      el.textContent=(Number.isInteger(num)?Math.round(v):v.toFixed(1))+suffix;
+      if(p<1)requestAnimationFrame(step);else el.textContent=orig;
+    })(t0);
+  });
+}
+new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting)runCounters(e.target);}),{threshold:.2})
+  .observe||(()=>{});
+document.querySelectorAll('.stats-row').forEach(el=>{
+  new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting)runCounters(e.target);}),{threshold:.2}).observe(el);
+});
+
+// Parallax removed (video embeds active)
+
+// YouTube
+function openYT(url){window.open(url,'_blank','noopener');}
+
+// Security: harden every link that opens in a new tab
+document.querySelectorAll('a[target="_blank"]').forEach(function(a){ a.setAttribute('rel','noopener noreferrer'); });
+
+// Scroll progress bar
+(function(){
+  var bar=document.getElementById('progress'),doc=document.documentElement;
+  function up(){var m=doc.scrollHeight-doc.clientHeight;bar.style.transform='scaleX('+(m>0?doc.scrollTop/m:0)+')';}
+  window.addEventListener('scroll',up,{passive:true});window.addEventListener('resize',up);up();
+})();
+</script>
+</body>
+</html>
