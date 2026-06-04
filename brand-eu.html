@@ -616,14 +616,12 @@ section{position:relative;padding:clamp(5rem,12vh,11rem) var(--pad)}
         </a>
       </div>
 
-      <!-- working brief form — submits to email via FormSubmit (no backend needed) -->
+      <!-- brief form — opens the visitor's mail app (always works); can be upgraded
+           to silent inbox delivery via a Web3Forms key (see script below) -->
       <form class="mini-form" id="briefForm" aria-label="Send a brief">
         <input type="text"  name="name"    placeholder="Your name / label" aria-label="Your name or label" required />
         <input type="email" name="email"   placeholder="Your email" aria-label="Your email" required />
         <input type="text"  name="message" placeholder="What are you building?" aria-label="What are you building" required />
-        <!-- FormSubmit settings -->
-        <input type="hidden" name="_subject" value="New brief — IVAN/STUDIO site" />
-        <input type="hidden" name="_template" value="table" />
         <!-- honeypot: bots fill this, humans don't -->
         <input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
         <button class="btn" type="submit" data-magnetic>
@@ -811,38 +809,82 @@ section{position:relative;padding:clamp(5rem,12vh,11rem) var(--pad)}
   });
   addEventListener('keydown',e=>{ if(e.key==='Escape') closeMenu(); });
 
-  /* -------- CONTACT FORM : POST to email via FormSubmit (AJAX) -------------- */
+  /* -------- CONTACT FORM ---------------------------------------------------
+     Why not FormSubmit?  Its AJAX endpoint is now gated by a Cloudflare bot-
+     challenge that returns HTTP 403 ("Request not allowed") to any fetch(),
+     so silent AJAX delivery through it is impossible.
+
+     This implementation has no such dependency:
+      • DEFAULT — opens the visitor's own mail app with the brief pre-filled
+        (mailto:). Always works, no third party, no 403, nothing to activate.
+      • OPTIONAL silent delivery — get a free access key at https://web3forms.com
+        (enter your e-mail, they send a key), paste it into WEB3FORMS_KEY below.
+        Web3Forms is CORS-friendly and AJAX-safe (no bot-challenge). If a key is
+        present the brief is POSTed straight to your inbox; on any failure it
+        falls back to the mail-app method automatically. */
+  const CONTACT_EMAIL = 'ivan.ktmhusq@gmail.com';
+  const WEB3FORMS_KEY = '';   /* ← paste your Web3Forms key for automatic delivery; empty = mail-app */
+
   function initForm(){
     const form = document.getElementById('briefForm');
     if(!form) return;
     const status = document.getElementById('formStatus');
     const btn = form.querySelector('button[type="submit"]');
-    /* FormSubmit endpoint. To keep the e-mail out of the page source, replace the
-       address below with your private random ALIAS from the FormSubmit activation
-       e-mail, e.g.  'https://formsubmit.co/ajax/ab12cd34ef56...'  — same behaviour,
-       address no longer exposed to scrapers. */
-    const ENDPOINT = 'https://formsubmit.co/ajax/ivan.ktmhusq@gmail.com';
+    const say = (m)=>{ status.textContent = m; status.classList.add('show'); };
+    const read = ()=>({
+      name:   (form.elements['name'].value   || '').trim(),
+      email:  (form.elements['email'].value  || '').trim(),
+      message:(form.elements['message'].value|| '').trim()
+    });
 
-    function say(msg){ status.textContent = msg; status.classList.add('show'); }
+    async function sendWeb3(f){
+      const res = await fetch('https://api.web3forms.com/submit',{
+        method:'POST',
+        headers:{'Content-Type':'application/json','Accept':'application/json'},
+        body: JSON.stringify({
+          access_key: WEB3FORMS_KEY,
+          subject: 'New brief — IVAN/STUDIO site',
+          from_name: f.name || 'Site visitor',
+          name: f.name, email: f.email, message: f.message
+        })
+      });
+      const data = await res.json().catch(()=>({}));
+      if(!res.ok || !data.success) throw new Error(data.message || 'failed');
+    }
+
+    function openMail(f){
+      const subject = encodeURIComponent('New brief — IVAN/STUDIO site');
+      const body = encodeURIComponent(
+        'Name / label: ' + f.name + '\nReply email: ' + f.email + '\n\n' + f.message);
+      /* trigger the mail app via a transient anchor click — keeps the page
+         (and the status message) intact, unlike assigning window.location.href */
+      const a = document.createElement('a');
+      a.href = 'mailto:' + CONTACT_EMAIL + '?subject=' + subject + '&body=' + body;
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }
 
     form.addEventListener('submit', async (e)=>{
       e.preventDefault();
-      if(form._honey && form._honey.value) return;        // bot trap
+      if(form._honey && form._honey.value) return;                 // bot trap
+      const f = read();
+      if(!f.name || !f.email || !f.message){ say('Add your name, email and a message first.'); return; }
       btn.disabled = true;
-      say('Sending…');
       try{
-        const res = await fetch(ENDPOINT,{
-          method:'POST',
-          headers:{'Accept':'application/json','Content-Type':'application/json'},
-          body: JSON.stringify(Object.fromEntries(new FormData(form).entries()))
-        });
-        const data = await res.json().catch(()=>({}));
-        if(res.ok && (data.success === 'true' || data.success === true || res.status === 200)){
+        if(WEB3FORMS_KEY){
+          say('Sending…');
+          await sendWeb3(f);
           form.reset();
           say('Sent ✺ I’ll be in touch soon.');
-        } else { throw new Error(data.message || 'failed'); }
+        } else {
+          say('Opening your mail app — just hit send. Or write me at ' + CONTACT_EMAIL);
+          openMail(f);
+        }
       }catch(err){
-        say('Couldn’t send — email me directly: ivan.ktmhusq@gmail.com');
+        say('Opened your mail app instead — just hit send.');      // graceful fallback
+        openMail(f);
       }finally{
         btn.disabled = false;
       }
@@ -857,9 +899,11 @@ section{position:relative;padding:clamp(5rem,12vh,11rem) var(--pad)}
     initReveals();
     initCounters();
     initMagnetic();
-    initForm();
     if(hasGSAP) ScrollTrigger.refresh();
   }
+  /* attach the contact form immediately (it needs no GSAP/Lenis) so it works
+     even while the preloader is still on screen */
+  initForm();
   runPreloader(boot);
 })();
 </script>
