@@ -3,7 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ivan — Sites</title>
+  <title>Tarekla — Sites</title>
+  <!-- Security: restrict where resources may load from -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; script-src 'self' 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Golos+Text:wght@400;500&display=swap" rel="stylesheet" />
@@ -37,7 +40,7 @@
 </head>
 <body>
   <div>
-    <h1>Ivan <em>·</em> 伊万</h1>
+    <h1>Tarekla</h1>
     <p class="sub">Two business cards — choose your market.</p>
   </div>
   <div class="cards">
@@ -54,6 +57,6 @@
       <span class="go">Открыть →</span>
     </a>
   </div>
-  <footer>© 2026 Ivan</footer>
+  <footer>© 2026 Tarekla</footer>
 </body>
 </html>

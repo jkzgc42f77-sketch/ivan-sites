@@ -3,8 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>伊万 · Ivan — CIS 市场增长伙伴 / CIS Market Growth Partner</title>
-  <meta name="description" content="为中国品牌提供独联体市场（俄罗斯、乌克兰、哈萨克斯坦）的网站开发、广告投放、AI 创意与市场进入咨询。" />
+  <title>Tarekla · 塔雷克拉 — CIS 市场增长伙伴 / CIS Market Growth Partner</title>
+  <meta name="description" content="Tarekla — 为中国品牌提供独联体市场（俄罗斯、乌克兰、哈萨克斯坦）的网站开发、广告投放、AI 创意与市场进入咨询。" />
+  <!-- Security: restrict where resources may load from -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; script-src 'self' 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
 
   <!-- Google Fonts: loaded straight from Google's servers (CDN) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -309,6 +312,14 @@
     .float-contact .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ink); animation: pulse 1.8s infinite; }
     @keyframes pulse { 0%,100%{ opacity:1;} 50%{ opacity:0.3;} }
 
+    /* scroll progress bar (top) */
+    .scroll-progress {
+      position: fixed; top: 0; left: 0; height: 3px; width: 100%;
+      transform: scaleX(0); transform-origin: left;
+      background: linear-gradient(90deg, var(--gold), #e8c97a);
+      z-index: 60; will-change: transform;
+    }
+
     /* ============================================================
        SCROLL REVEAL — start hidden, slide up when .in is added by JS
        ============================================================ */
@@ -345,6 +356,9 @@
 </head>
 <body>
 
+  <!-- scroll progress bar -->
+  <div class="scroll-progress" id="progress" aria-hidden="true"></div>
+
   <!-- ============================ HERO ============================ -->
   <header class="hero">
     <div class="hero__bg-char" aria-hidden="true">增长</div>
@@ -373,11 +387,11 @@
         <div class="about__text reveal">
           <p class="section-num">关于 · ABOUT</p>
           <p>
-            我是 Ivan（伊万）—— 一名专注于独联体市场的增长顾问与数字制作人。
+            我是 Tarekla —— 一名专注于独联体市场的增长顾问与数字制作人。
             我用最新的 AI 工具，为中国品牌打造高转化的网站、广告与内容。
           </p>
           <p class="en">
-            I'm Ivan — a CIS-market growth consultant and digital producer.
+            I'm Tarekla — a CIS-market growth consultant and digital producer.
             I use the latest AI tools to build high-converting websites, ads, and content for Chinese brands expanding abroad.
           </p>
         </div>
@@ -511,7 +525,7 @@
   <!-- ============================ FOOTER ============================ -->
   <footer>
     <div class="wrap footer__row">
-      <span>© 2026 Ivan · 伊万 — CIS Market Growth Partner</span>
+      <span>© 2026 Tarekla — CIS Market Growth Partner</span>
       <span>独联体市场 · Russia / Ukraine / Kazakhstan & CIS</span>
     </div>
   </footer>
@@ -569,6 +583,65 @@
       modal.addEventListener('click', function (e) { if (e.target === modal) close(); });
       document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
     })();
+
+    // Scroll progress bar
+    (function () {
+      var bar = document.getElementById('progress');
+      var doc = document.documentElement;
+      function update() {
+        var max = doc.scrollHeight - doc.clientHeight;
+        bar.style.transform = 'scaleX(' + (max > 0 ? doc.scrollTop / max : 0) + ')';
+      }
+      window.addEventListener('scroll', update, { passive: true });
+      window.addEventListener('resize', update);
+      update();
+    })();
+
+    // Subtle parallax on the giant decorative character
+    (function () {
+      var ch = document.querySelector('.hero__bg-char');
+      if (!ch) return;
+      var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reduce) return;
+      window.addEventListener('scroll', function () {
+        var y = window.scrollY;
+        if (y <= window.innerHeight) {
+          ch.style.transform = 'translateY(calc(-50% + ' + (y * 0.12) + 'px))';
+        }
+      }, { passive: true });
+    })();
+
+    // Count-up animation for numeric stats (e.g. "7+"); non-numeric (CIS, AI) are left as-is
+    (function () {
+      function runCounters(scope) {
+        scope.querySelectorAll('.stat__num').forEach(function (el) {
+          if (el.dataset.done) return;
+          var orig = el.textContent.trim();
+          var num = parseFloat(orig.replace(/[^\d.]/g, ''));
+          if (!num) return;            // skip "CIS" / "AI"
+          el.dataset.done = '1';
+          var suffix = orig.replace(/[\d.]+/, '');
+          var t0 = performance.now(), dur = 1100;
+          (function step(now) {
+            var p = Math.min((now - t0) / dur, 1);
+            var e = 1 - Math.pow(1 - p, 3);
+            el.textContent = Math.round(num * e) + suffix;
+            if (p < 1) requestAnimationFrame(step); else el.textContent = orig;
+          })(t0);
+        });
+      }
+      var stats = document.querySelector('.stats');
+      if (stats && 'IntersectionObserver' in window) {
+        new IntersectionObserver(function (entries) {
+          entries.forEach(function (en) { if (en.isIntersecting) runCounters(en.target); });
+        }, { threshold: 0.4 }).observe(stats);
+      }
+    })();
+
+    // Security: harden any link that opens in a new tab
+    document.querySelectorAll('a[target="_blank"]').forEach(function (a) {
+      a.setAttribute('rel', 'noopener noreferrer');
+    });
   </script>
 </body>
 </html>

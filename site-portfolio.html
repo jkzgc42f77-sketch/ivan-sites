@@ -3,8 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ivan — Веб-разработчик и дизайнер</title>
-  <meta name="description" content="Фриланс-разработчик и дизайнер. Создаю быстрые современные сайты и приложения с помощью AI-инструментов." />
+  <title>Tarekla — Веб-разработчик и дизайнер</title>
+  <meta name="description" content="Tarekla — фриланс-разработчик и дизайнер. Создаю быстрые современные сайты и приложения с помощью AI-инструментов." />
+  <!-- Security: restrict where resources may load from -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; script-src 'self' 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
 
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -48,6 +51,17 @@
     img { max-width: 100%; display: block; }
     .wrap { width: 100%; max-width: var(--maxw); margin: 0 auto; padding: 0 var(--s-3); }
     .ui { font-family: var(--font-ui); }
+
+    /* scroll progress bar (top) */
+    .scroll-progress {
+      position: fixed; top: 0; left: 0; height: 3px; width: 100%;
+      transform: scaleX(0); transform-origin: left;
+      background: linear-gradient(90deg, var(--blue), #5aa0ff);
+      z-index: 300; will-change: transform;
+    }
+    /* page-leave: bring the curtain back down before navigating to a case */
+    body.leaving .curtain__panel { transform: translateY(0); transition-duration: .55s; transition-delay: 0s; }
+    body.leaving .curtain__brand { opacity: 1; transition-duration: .4s; }
 
     /* ============================================================
        PAGE-LOAD CURTAIN REVEAL
@@ -141,7 +155,7 @@
       display: flex; flex-direction: column;
     }
     .work:hover { transform: translateY(-10px); box-shadow: 0 30px 60px rgba(20,20,20,0.18); }
-    .work__visual { aspect-ratio: 16 / 10; position: relative; overflow: hidden; }
+    .work__visual { display: block; aspect-ratio: 16 / 10; position: relative; overflow: hidden; cursor: pointer; }
     .work__visual::after { content: ""; position: absolute; inset: 0; background: linear-gradient(160deg, rgba(0,0,0,0) 40%, rgba(0,0,0,0.35)); }
     .work__tag {
       position: absolute; top: var(--s-2); left: var(--s-2); z-index: 2;
@@ -149,9 +163,9 @@
       background: rgba(245,242,238,0.92); color: var(--ink); padding: 0.4em 0.9em; border-radius: 999px;
     }
     /* gradient placeholders — each project gets its own mood */
-    .v-porsche { background: linear-gradient(135deg, #1a1a1f 0%, #2b2f38 45%, #6b7280 100%); }
-    .v-ramen   { background: linear-gradient(135deg, #2a0d0d 0%, #5c1a17 45%, #c0473b 100%); }
-    .v-arctic  { background: linear-gradient(135deg, #0b1f33 0%, #15466b 45%, #9cc6e0 100%); }
+    .v-porsche  { background: linear-gradient(135deg, #050505 0%, #1e190d 45%, #c9a84c 135%); }
+    .v-memory   { background: linear-gradient(135deg, #14142a 0%, #533483 55%, #e94560 120%); }
+    .v-pomodoro { background: linear-gradient(135deg, #0e1116 0%, #2dd4a7 60%, #ff5a5f 130%); }
     .work__visual-label {
       position: absolute; bottom: var(--s-2); right: var(--s-3); z-index: 2;
       font-family: var(--font-head); font-style: italic; color: rgba(255,255,255,0.85); font-size: 1.4rem;
@@ -229,11 +243,14 @@
     <div class="curtain__panel"></div>
     <div class="curtain__panel"></div>
   </div>
-  <div class="curtain__brand" aria-hidden="true">Ivan</div>
+  <div class="curtain__brand" aria-hidden="true">Tarekla</div>
+
+  <!-- scroll progress bar -->
+  <div class="scroll-progress" id="progress" aria-hidden="true"></div>
 
   <!-- Fixed nav -->
   <nav class="nav" id="nav">
-    <a class="nav__name" href="#top">Ivan<span>.</span></a>
+    <a class="nav__name" href="#top">Tarekla<span>.</span></a>
     <a class="nav__cta ui" href="#contact">Связаться</a>
   </nav>
 
@@ -323,38 +340,38 @@
       <div class="work-grid stagger reveal">
 
         <article class="work">
-          <div class="work__visual v-porsche">
-            <span class="work__tag">Автомобили</span>
+          <a class="work__visual v-porsche" href="case-porsche.html" aria-label="Открыть проект Porsche 2026">
+            <span class="work__tag">Автомобили · Лендинг</span>
             <span class="work__visual-label">01</span>
-          </div>
+          </a>
           <div class="work__body">
-            <h3 class="work__name">Porsche Dealer</h3>
-            <p class="work__desc">Лендинг автодилера премиум-класса: тёмная тема, кинематографичное видео-герой и концепт UI-конфигуратора.</p>
-            <a class="work__btn" href="#" aria-label="Смотреть концепт Porsche Dealer">Смотреть концепт <span aria-hidden="true">→</span></a>
+            <h3 class="work__name">Porsche 2026</h3>
+            <p class="work__desc">Премиальный лендинг новой линейки из 6 моделей: тёмная тема, кастомный курсор, бегущая строка, анимированные характеристики и таблица сравнения.</p>
+            <a class="work__btn" href="case-porsche.html" aria-label="Открыть проект Porsche 2026">Открыть проект <span aria-hidden="true">→</span></a>
           </div>
         </article>
 
         <article class="work">
-          <div class="work__visual v-ramen">
-            <span class="work__tag">Ресторан</span>
+          <a class="work__visual v-memory" href="case-memory.html" aria-label="Открыть проект Memory Match">
+            <span class="work__tag">Веб-игра</span>
             <span class="work__visual-label">02</span>
-          </div>
+          </a>
           <div class="work__body">
-            <h3 class="work__name">Tokyo Ramen Bar</h3>
-            <p class="work__desc">Сайт сети японских раменных: атмосферная редакционная эстетика, меню с анимациями и поток бронирования.</p>
-            <a class="work__btn" href="#" aria-label="Смотреть концепт Tokyo Ramen Bar">Смотреть концепт <span aria-hidden="true">→</span></a>
+            <h3 class="work__name">Memory Match</h3>
+            <p class="work__desc">Браузерная игра на память: три уровня сложности, счётчик ходов, таймер и рекорд, который сохраняется прямо в браузере.</p>
+            <a class="work__btn" href="case-memory.html" aria-label="Открыть проект Memory Match">Открыть проект <span aria-hidden="true">→</span></a>
           </div>
         </article>
 
         <article class="work">
-          <div class="work__visual v-arctic">
-            <span class="work__tag">Тревел</span>
+          <a class="work__visual v-pomodoro" href="case-pomodoro.html" aria-label="Открыть проект Pomodoro Timer">
+            <span class="work__tag">Продуктивность</span>
             <span class="work__visual-label">03</span>
-          </div>
+          </a>
           <div class="work__body">
-            <h3 class="work__name">Arctic Expedition Agency</h3>
-            <p class="work__desc">Сайт бронирования приключенческих туров: полноэкранные фото, параллакс-скролл и драматичная типографика.</p>
-            <a class="work__btn" href="#" aria-label="Смотреть концепт Arctic Expedition Agency">Смотреть концепт <span aria-hidden="true">→</span></a>
+            <h3 class="work__name">Pomodoro Timer</h3>
+            <p class="work__desc">Таймер фокуса и перерывов с круговым индикатором прогресса, авто-переключением режимов и звуковым сигналом по завершении сессии.</p>
+            <a class="work__btn" href="case-pomodoro.html" aria-label="Открыть проект Pomodoro Timer">Открыть проект <span aria-hidden="true">→</span></a>
           </div>
         </article>
 
@@ -392,7 +409,7 @@
 
   <footer>
     <div class="wrap footer__row">
-      <span>© 2026 Ivan — Веб-разработчик и дизайнер</span>
+      <span>© 2026 Tarekla — Веб-разработчик и дизайнер</span>
       <span>Сделано вручную · HTML / CSS / JS</span>
     </div>
   </footer>
@@ -432,6 +449,52 @@
       }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
       targets.forEach(function (el) { io.observe(el); });
     })();
+
+    // 4) Scroll progress bar
+    (function () {
+      var bar = document.getElementById('progress');
+      var doc = document.documentElement;
+      function update() {
+        var max = doc.scrollHeight - doc.clientHeight;
+        var p = max > 0 ? doc.scrollTop / max : 0;
+        bar.style.transform = 'scaleX(' + p + ')';
+      }
+      window.addEventListener('scroll', update, { passive: true });
+      window.addEventListener('resize', update);
+      update();
+    })();
+
+    // 5) Subtle hero parallax (content drifts & fades as you scroll)
+    (function () {
+      var hero = document.querySelector('.hero .wrap');
+      if (!hero) return;
+      window.addEventListener('scroll', function () {
+        var y = window.scrollY;
+        if (y <= window.innerHeight) {
+          hero.style.transform = 'translateY(' + (y * 0.16) + 'px)';
+          hero.style.opacity = String(Math.max(0, 1 - y / (window.innerHeight * 0.95)));
+        }
+      }, { passive: true });
+    })();
+
+    // 6) Smooth page-leave curtain when opening a project
+    (function () {
+      var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      document.querySelectorAll('#work a[href$=".html"]').forEach(function (link) {
+        link.addEventListener('click', function (e) {
+          if (reduce || e.metaKey || e.ctrlKey || e.shiftKey) return; // honor new-tab intent
+          e.preventDefault();
+          var href = link.getAttribute('href');
+          document.body.classList.add('leaving');
+          setTimeout(function () { window.location.href = href; }, 560);
+        });
+      });
+    })();
+
+    // 7) Security: harden any link that opens in a new tab
+    document.querySelectorAll('a[target="_blank"]').forEach(function (a) {
+      a.setAttribute('rel', 'noopener noreferrer');
+    });
   </script>
 </body>
 </html>
