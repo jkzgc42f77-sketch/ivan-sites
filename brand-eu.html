@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>IVAN — West Design. East Reach.</title>
+<title>Tarekla — West Design. East Reach.</title>
 <meta name="description" content="Brand development, web design and CIS market entry for European streetwear & youth fashion labels." />
 
 <!--
@@ -420,7 +420,7 @@ section{position:relative;padding:clamp(5rem,12vh,11rem) var(--pad)}
 
 <!-- #6 nav -->
 <nav class="nav" aria-label="Primary">
-  <a href="#top" class="mark" data-cursor="Top">IVAN<b>/</b>STUDIO</a>
+  <a href="#top" class="mark" data-cursor="Top">Tarekla<b>.</b></a>
   <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="overlay" data-cursor="Menu">
     <span class="lbl mono">Menu</span>
     <span class="bars"><i></i><i></i></span>
@@ -616,23 +616,30 @@ section{position:relative;padding:clamp(5rem,12vh,11rem) var(--pad)}
         </a>
       </div>
 
-      <!-- brief form — opens the visitor's mail app (always works); can be upgraded
-           to silent inbox delivery via a Web3Forms key (see script below) -->
-      <form class="mini-form" id="briefForm" aria-label="Send a brief">
+      <!-- brief form → FormSubmit (standard top-level POST). The browser clears
+           FormSubmit's Cloudflare check during navigation, so this works where the
+           AJAX endpoint returns 403. First submission triggers a one-time
+           activation e-mail to the address below. -->
+      <form class="mini-form" id="briefForm" aria-label="Send a brief"
+            action="https://formsubmit.co/ivan.ktmhusq@gmail.com" method="POST">
         <input type="text"  name="name"    placeholder="Your name / label" aria-label="Your name or label" required />
         <input type="email" name="email"   placeholder="Your email" aria-label="Your email" required />
         <input type="text"  name="message" placeholder="What are you building?" aria-label="What are you building" required />
+        <!-- FormSubmit options -->
+        <input type="hidden" name="_subject"  value="New brief — Tarekla site" />
+        <input type="hidden" name="_template" value="table" />
+        <input type="hidden" name="_captcha"  value="false" />
+        <input type="hidden" name="_next"     value="https://jkzgc42f77-sketch.github.io/ivan-sites/brand-eu.html#contact" />
         <!-- honeypot: bots fill this, humans don't -->
         <input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
         <button class="btn" type="submit" data-magnetic>
           <span>Send brief</span><span class="arrow" aria-hidden="true">→</span>
         </button>
-        <p class="form-status" id="formStatus" role="status" aria-live="polite"></p>
       </form>
 
       <div class="sign-off">
         <span class="big">Based remotely. Available globally.</span>
-        <span class="mono">© 2026 · IVAN/STUDIO</span>
+        <span class="mono">© 2026 · Tarekla</span>
       </div>
     </div>
   </section>
@@ -810,86 +817,11 @@ section{position:relative;padding:clamp(5rem,12vh,11rem) var(--pad)}
   addEventListener('keydown',e=>{ if(e.key==='Escape') closeMenu(); });
 
   /* -------- CONTACT FORM ---------------------------------------------------
-     Why not FormSubmit?  Its AJAX endpoint is now gated by a Cloudflare bot-
-     challenge that returns HTTP 403 ("Request not allowed") to any fetch(),
-     so silent AJAX delivery through it is impossible.
-
-     This implementation has no such dependency:
-      • DEFAULT — opens the visitor's own mail app with the brief pre-filled
-        (mailto:). Always works, no third party, no 403, nothing to activate.
-      • OPTIONAL silent delivery — get a free access key at https://web3forms.com
-        (enter your e-mail, they send a key), paste it into WEB3FORMS_KEY below.
-        Web3Forms is CORS-friendly and AJAX-safe (no bot-challenge). If a key is
-        present the brief is POSTed straight to your inbox; on any failure it
-        falls back to the mail-app method automatically. */
-  const CONTACT_EMAIL = 'ivan.ktmhusq@gmail.com';
-  const WEB3FORMS_KEY = '';   /* ← paste your Web3Forms key for automatic delivery; empty = mail-app */
-
-  function initForm(){
-    const form = document.getElementById('briefForm');
-    if(!form) return;
-    const status = document.getElementById('formStatus');
-    const btn = form.querySelector('button[type="submit"]');
-    const say = (m)=>{ status.textContent = m; status.classList.add('show'); };
-    const read = ()=>({
-      name:   (form.elements['name'].value   || '').trim(),
-      email:  (form.elements['email'].value  || '').trim(),
-      message:(form.elements['message'].value|| '').trim()
-    });
-
-    async function sendWeb3(f){
-      const res = await fetch('https://api.web3forms.com/submit',{
-        method:'POST',
-        headers:{'Content-Type':'application/json','Accept':'application/json'},
-        body: JSON.stringify({
-          access_key: WEB3FORMS_KEY,
-          subject: 'New brief — IVAN/STUDIO site',
-          from_name: f.name || 'Site visitor',
-          name: f.name, email: f.email, message: f.message
-        })
-      });
-      const data = await res.json().catch(()=>({}));
-      if(!res.ok || !data.success) throw new Error(data.message || 'failed');
-    }
-
-    function openMail(f){
-      const subject = encodeURIComponent('New brief — IVAN/STUDIO site');
-      const body = encodeURIComponent(
-        'Name / label: ' + f.name + '\nReply email: ' + f.email + '\n\n' + f.message);
-      /* trigger the mail app via a transient anchor click — keeps the page
-         (and the status message) intact, unlike assigning window.location.href */
-      const a = document.createElement('a');
-      a.href = 'mailto:' + CONTACT_EMAIL + '?subject=' + subject + '&body=' + body;
-      a.style.display = 'none';
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-    }
-
-    form.addEventListener('submit', async (e)=>{
-      e.preventDefault();
-      if(form._honey && form._honey.value) return;                 // bot trap
-      const f = read();
-      if(!f.name || !f.email || !f.message){ say('Add your name, email and a message first.'); return; }
-      btn.disabled = true;
-      try{
-        if(WEB3FORMS_KEY){
-          say('Sending…');
-          await sendWeb3(f);
-          form.reset();
-          say('Sent ✺ I’ll be in touch soon.');
-        } else {
-          say('Opening your mail app — just hit send. Or write me at ' + CONTACT_EMAIL);
-          openMail(f);
-        }
-      }catch(err){
-        say('Opened your mail app instead — just hit send.');      // graceful fallback
-        openMail(f);
-      }finally{
-        btn.disabled = false;
-      }
-    });
-  }
+     Handled by a native FormSubmit POST (see the <form action> in the markup).
+     No JS submit handler here on purpose: a top-level POST navigation lets the
+     browser clear FormSubmit's Cloudflare check, whereas an AJAX fetch() to the
+     same service is answered with HTTP 403. FormSubmit also screens the _honey
+     honeypot server-side. */
 
   /* -------- BOOT ----------------------------------------------------------- */
   function boot(){
@@ -901,9 +833,6 @@ section{position:relative;padding:clamp(5rem,12vh,11rem) var(--pad)}
     initMagnetic();
     if(hasGSAP) ScrollTrigger.refresh();
   }
-  /* attach the contact form immediately (it needs no GSAP/Lenis) so it works
-     even while the preloader is still on screen */
-  initForm();
   runPreloader(boot);
 })();
 </script>
